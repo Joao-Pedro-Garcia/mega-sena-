@@ -13,6 +13,13 @@ As 50.063.860 combinações são avaliadas sem amostragem, em lotes com checkpoi
 - **Critérios:** `docs/CRITERIOS.md`, definidos antes dos testes finais.
 - **Resultados:** `resultados/` traz os jogos, a auditoria, o benchmark, o backtest, o portão de qualidade e o manifesto `execucoes.jsonl`.
 
+## Seleção de seis jogos e Quadra Maximizer
+```bash
+python3 .claude/skills/mega-sena/scripts/selecao_final.py      # 6 jogos (cerca de 1 min)
+python3 .claude/skills/mega-sena/scripts/maximizar_quadra.py   # conjuntos de 6 a 30 jogos com chance máxima de quadra
+```
+Método, provas e limites: `docs/SELECAO_E_QUADRA.md`. Precisam do Numba.
+
 ## Atualizar o histórico
 `./rodar.sh` já sincroniza sozinho se a última vez passou de 20 horas. A ordem é: planilha oficial da Caixa, API da Caixa e, só se ela recusar, um dataset aberto.
 

@@ -1,0 +1,272 @@
+{
+ "combinacoes": 50063860,
+ "sorteios": 3099,
+ "base_sha256": "15df38d60a59c01207eb14cf1df495c40c428f5fd2e9518d59daeeeda4f8ecdc",
+ "modelo_hash": "1b75c825d9f0fec5",
+ "candidatos": 500647,
+ "corte_nota": -533045,
+ "jogos": [
+  {
+   "dezenas": [
+    20,
+    28,
+    34,
+    40,
+    51,
+    52
+   ],
+   "nota": -564851,
+   "percentil_popularidade": 0.635,
+   "premio_quadra_vs_medio": 1.76,
+   "extrapolado": false,
+   "sorteios_por_acertos": [
+    1611,
+    1161,
+    284,
+    35,
+    8,
+    0,
+    0
+   ],
+   "premiado_por_terco": [
+    2,
+    3,
+    3
+   ],
+   "ternos_por_terco": [
+    14,
+    10,
+    11
+   ],
+   "soma": 225,
+   "amplitude": 32,
+   "pares": 5,
+   "decadas": 4
+  },
+  {
+   "dezenas": [
+    30,
+    38,
+    46,
+    50,
+    53,
+    59
+   ],
+   "nota": -632589,
+   "percentil_popularidade": 0.21,
+   "premio_quadra_vs_medio": 1.88,
+   "extrapolado": true,
+   "sorteios_por_acertos": [
+    1567,
+    1175,
+    319,
+    30,
+    8,
+    0,
+    0
+   ],
+   "premiado_por_terco": [
+    3,
+    2,
+    3
+   ],
+   "ternos_por_terco": [
+    8,
+    9,
+    13
+   ],
+   "soma": 276,
+   "amplitude": 29,
+   "pares": 4,
+   "decadas": 4
+  },
+  {
+   "dezenas": [
+    18,
+    30,
+    37,
+    39,
+    40,
+    41
+   ],
+   "nota": -533071,
+   "percentil_popularidade": 1.0,
+   "premio_quadra_vs_medio": 1.7,
+   "extrapolado": false,
+   "sorteios_por_acertos": [
+    1599,
+    1167,
+    300,
+    25,
+    8,
+    0,
+    0
+   ],
+   "premiado_por_terco": [
+    2,
+    3,
+    3
+   ],
+   "ternos_por_terco": [
+    5,
+    10,
+    10
+   ],
+   "soma": 205,
+   "amplitude": 23,
+   "pares": 3,
+   "decadas": 4
+  },
+  {
+   "dezenas": [
+    26,
+    29,
+    40,
+    42,
+    49,
+    50
+   ],
+   "nota": -542805,
+   "percentil_popularidade": 0.874,
+   "premio_quadra_vs_medio": 1.72,
+   "extrapolado": false,
+   "sorteios_por_acertos": [
+    1657,
+    1129,
+    283,
+    22,
+    8,
+    0,
+    0
+   ],
+   "premiado_por_terco": [
+    3,
+    1,
+    4
+   ],
+   "ternos_por_terco": [
+    9,
+    8,
+    5
+   ],
+   "soma": 236,
+   "amplitude": 24,
+   "pares": 4,
+   "decadas": 3
+  },
+  {
+   "dezenas": [
+    36,
+    40,
+    44,
+    46,
+    54,
+    60
+   ],
+   "nota": -535836,
+   "percentil_popularidade": 0.962,
+   "premio_quadra_vs_medio": 1.71,
+   "extrapolado": false,
+   "sorteios_por_acertos": [
+    1616,
+    1138,
+    299,
+    39,
+    7,
+    0,
+    0
+   ],
+   "premiado_por_terco": [
+    0,
+    3,
+    4
+   ],
+   "ternos_por_terco": [
+    11,
+    15,
+    13
+   ],
+   "soma": 280,
+   "amplitude": 24,
+   "pares": 6,
+   "decadas": 3
+  },
+  {
+   "dezenas": [
+    1,
+    41,
+    45,
+    46,
+    51,
+    58
+   ],
+   "nota": -534600,
+   "percentil_popularidade": 0.979,
+   "premio_quadra_vs_medio": 1.71,
+   "extrapolado": false,
+   "sorteios_por_acertos": [
+    1604,
+    1177,
+    283,
+    28,
+    7,
+    0,
+    0
+   ],
+   "premiado_por_terco": [
+    3,
+    0,
+    4
+   ],
+   "ternos_por_terco": [
+    15,
+    6,
+    7
+   ],
+   "soma": 242,
+   "amplitude": 57,
+   "pares": 2,
+   "decadas": 3
+  }
+ ],
+ "diversidade": {
+  "dezenas_cobertas": 27,
+  "max_em_comum": 1,
+  "media_em_comum": 0.8666666666666667,
+  "media_em_comum_acaso": 0.6,
+  "repetidas": {
+   "30": 2,
+   "40": 4,
+   "41": 2,
+   "46": 3,
+   "50": 2,
+   "51": 2
+  }
+ },
+ "chance_carteira_1_em": {
+  "4": 383,
+  "5": 25674,
+  "6": 8343977
+ },
+ "passado_x_futuro": {
+  "antes": 2479,
+  "depois": 620,
+  "campeas": 45966,
+  "premios_antes_minimo": 6,
+  "taxa_premio_antes": 0.002490730253171149,
+  "taxa_premio_depois": 0.0004601928774844802,
+  "taxa_acaso": 0.00043524410622752623,
+  "p_taxa": 0.20194951262184455,
+  "acertos_depois": 0.6057162517035732,
+  "p_acertos": 0.00849787553111722
+ },
+ "auditoria": {
+  "contagem de premiadas = 21.790 por sorteio": true,
+  "notas iguais nas duas implementações (universo)": true,
+  "histórico dos candidatos por bits": true,
+  "mesmos 6 jogos por outra implementação": true,
+  "acertos em Python puro": true,
+  "6 jogos distintos, válidos e em ordem": true
+ },
+ "aprovada": true
+}
