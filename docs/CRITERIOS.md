@@ -1,0 +1,56 @@
+# Critérios definidos antes dos testes finais
+
+Este arquivo foi salvo no Git **antes** de ajustar o modelo, rodar o backtest novo e escolher os jogos.
+Mudanças posteriores aparecem no histórico do Git e devem ser justificadas na seção "Alterações".
+
+## 1. O que pode e o que não pode ser otimizado
+- Toda combinação tem chance 1 em 50.063.860. Nenhum critério abaixo altera isso.
+- Frequência, atraso, pares, trincas, soma, paridade, entropia e "equilíbrio" **não entram na nota**. Eles descrevem o passado
+  e são testados no backtest. Uma soma "típica" só é típica porque existem mais combinações com aquela soma.
+- A única grandeza que a escolha do jogo altera é **com quantas pessoas o prêmio seria dividido**.
+  Ela pode ser medida: quanto mais gente aposta nas dezenas sorteadas, menor o prêmio por ganhador da quadra.
+
+## 2. Nota de cada combinação (menor = menos popular)
+- Variável medida: `y = -ln(prêmio por ganhador da quadra)`, centrada em blocos de 50 concursos seguidos
+  (isso remove mudanças de preço da aposta e de regras de rateio).
+- Concursos especiais (31/12 e 1º/01) ficam fora do ajuste.
+- Modelos candidatos, do mais simples ao mais complexo:
+  - M0: constante (nenhum efeito);
+  - M1: quantidade de dezenas até 31 (datas);
+  - M2: um efeito para cada uma das 60 dezenas (ridge);
+  - M3: M2 + pares de dezenas consecutivas + pares na mesma coluna + pares na mesma linha do volante.
+- Divisão temporal: 60% treino, 20% validação, 20% teste, em ordem cronológica.
+- Ridge: lambda na grade {0,1; 1; 3; 10; 30; 100; 300}, escolhido pelo erro na validação.
+- Escolha do modelo: o **mais simples** cujo erro na validação esteja a até 1 erro-padrão do melhor.
+- O teste é usado uma vez, só para relatar. Se a correlação no teste não for positiva (IC95% acima de 0), o modelo é
+  declarado reprovado, e a escolha passa a ser só o desempate da seção 4.
+- Depois do teste, o modelo escolhido é reajustado com todos os concursos disponíveis, com o mesmo lambda.
+- Os pesos viram inteiros (milionésimos), para a soma ser exata e igual em qualquer implementação.
+
+## 3. Universo
+- Todas as 50.063.860 combinações, sem amostragem.
+
+## 4. Os cinco finalistas
+1. O jogo 1 é a combinação de menor nota em todo o universo.
+2. Cada jogo seguinte é o de menor nota entre os que têm **no máximo 2 dezenas em comum** com cada jogo já escolhido.
+3. Empate: vence o menor `splitmix64(máscara de bits do jogo XOR 2026)`. É determinístico e não favorece números baixos
+   nem altos. (A versão anterior desempatava pelo menor índice, o que favorecia números baixos.)
+
+O limite de 2 dezenas em comum já existia no projeto. Ele evita jogos quase iguais e não aumenta a chance de sena.
+
+## 5. Backtest de acertos
+- Começa no 101º concurso e usa todos os concursos seguintes. Cada escolha usa só concursos anteriores.
+- Divisão: 60% treino, 20% validação, 20% teste, em ordem cronológica.
+- Estratégias: mais frequentes, menos frequentes, mais atrasadas, frequentes em janela (25, 50, 100, 200, 500), pares mais
+  frequentes e aleatória. A menos popular só é avaliada no período de teste do modelo, com pesos ajustados antes dele.
+- Referência: 10.000 apostadores aleatórios jogando nos mesmos concursos. P-valores bilaterais com correção de Holm.
+- Sobreajuste: escolher a melhor estratégia no treino e medir no teste; probabilidade de sobreajuste (PBO) por validação
+  cruzada combinatória com 10 blocos.
+- Resultados negativos são relatados.
+
+## 6. Testes de padrão
+- P-valor de Monte Carlo com `(b+1)/(m+1)`; Bonferroni pelo número de testes.
+- O qui-quadrado das dezenas usa o fator 59/54, porque as seis dezenas de um sorteio são distintas.
+
+## Alterações
+(nenhuma)
