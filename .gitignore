@@ -1,0 +1,4 @@
+.msq_cache/
+__pycache__/
+*.pyc
+.pytest_cache/
