@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """CLI do MEGA SENA QUANT PRO. Uso: python3 msq.py <comando> [--dados CSV] [--json]
 
-Comandos: importar ARQUIVO, baixar (Caixa), atualizar (dataset aberto), validar, historico, frequencia, atraso, pares,
+Comandos: sincronizar (Caixa; dataset aberto se ela recusar), importar ARQUIVO (planilha da Caixa), validar, status, reproduzir, historico, frequencia, atraso, pares,
 estatistica, modelo, benchmark, otimizar, montecarlo, padroes, temporal, entropia, backtest, testar, ranking, tudo
 """
 import argparse, json, os, sys, time
@@ -41,30 +41,26 @@ def main(argv=None):
     ap.add_argument("--janela", type=int, default=None)
     ap.add_argument("--jogos", default=None, help='jogos para montecarlo: "1 2 3 4 5 6; 7 8 9 10 11 12"')
     ap.add_argument("--n", type=int, default=None, help="sorteios simulados no montecarlo")
-    ap.add_argument("--k", type=int, default=6, help="jogos na carteira/ranking")
-    ap.add_argument("--comuns", type=int, default=0, help="máximo de dezenas em comum entre dois jogos")
+    ap.add_argument("--k", type=int, default=5, help="jogos na carteira/ranking")
+    ap.add_argument("--comuns", type=int, default=1, help="máximo de dezenas em comum entre dois jogos")
     ap.add_argument("--inicio", type=int, default=100)
     ap.add_argument("--passo", type=int, default=1)
+    ap.add_argument("--se-antigo", type=float, default=0, metavar="HORAS", help="só sincroniza se a última vez passou deste tempo")
+    ap.add_argument("--conferir", type=int, default=30, help="concursos já salvos a conferir na API da Caixa (99999 = todos)")
+    ap.add_argument("--aceitar-oficial", action="store_true", help="corrige divergências pelo valor da Caixa, guardando cópia")
     a = ap.parse_args(argv)
     t0 = time.time()
 
     if a.comando == "importar":
         if not a.arquivo: sys.exit("uso: msq.py importar ARQUIVO.xlsx|csv")
-        h = data.importar_planilha(a.arquivo, a.dados)
-        print(f"OK: {len(h)} sorteios importados e validados em {a.dados} (concursos {h.concursos[0]}–{h.concursos[-1]})")
-        for x in h.avisos: print(f"- aviso: {x}")
-        return
-    if a.comando == "baixar":
-        ult, novos = data.baixar(a.dados)
-        print(f"OK: {a.dados} atualizado até o concurso {ult} ({novos} novos)."); return
-    if a.comando == "atualizar":
-        try: h, novos, g, falhas = data.atualizar(a.dados)
-        except data.DadosInvalidos as e: sys.exit(f"Atualização recusada: {e}")
-        except OSError as e: sys.exit(f"Sem acesso à fonte ({e}). O histórico salvo não foi alterado.")
-        print(f"OK: até o concurso {h.concursos[-1]} ({novos} novos; ganhadores de {g} concursos baixados)")
-        if falhas: print(f"- aviso: sem ganhadores em {len(falhas)} concursos (ex.: {falhas[0]})")
-        return
+        return sincronizar(a, fontes=(), planilha=a.arquivo)
+    if a.comando in ("sincronizar", "baixar", "atualizar"):
+        idade = data.horas_desde_sincronizacao(a.dados)
+        if a.se_antigo and idade is not None and idade < a.se_antigo:
+            return print(f"Base sincronizada há {idade:.0f} h; nada a baixar.")
+        return sincronizar(a, fontes={"baixar": ("caixa_planilha", "caixa_api")}.get(a.comando, data.FONTES))
     if a.comando == "testar": sys.exit(testar())
+    if a.comando == "status": return print(status(a))
     try:
         h = data.carregar(a.dados)
     except FileNotFoundError:
@@ -98,19 +94,46 @@ def main(argv=None):
     elif cmd in ("ranking", "final-ranking"):
         r = R.final_ranking(h, modelo(h, a.dados), cache.DIR, jogos=a.k, max_comuns=a.comuns, log=lambda s: print("  " + s, file=sys.stderr))
         R.registrar(RES, r, {}, time.time() - t0)
+    elif cmd == "reproduzir":
+        try: r = R.reproduzir(h, modelo(h, a.dados), RES, a.arquivo)
+        except ValueError as e: sys.exit(str(e))
     elif cmd == "tudo":
         m = modelo(h, a.dados)
         rk = R.final_ranking(h, m, cache.DIR, jogos=a.k, max_comuns=a.comuns, log=lambda s: print("  " + s, file=sys.stderr))
         pares = dict(A.pares_trincas(h)); pares.pop("matriz_pares")
         bt = backtest_completo(h, a)
-        g = R.portao(h, rk, m, bt, S.sem_vazamento(h), R.ler_testes(RES), R.reproduz(m, rk))
+        est = R.P.estabilidade(h, data.carregar_ganhadores(data.caminho_ganhadores(a.dados)), m, [j["dezenas"] for j in rk["resultado"]["jogos"]])
+        g = R.portao(h, rk, m, bt, S.sem_vazamento(h), R.ler_testes(RES), R.reproduz(m, rk), est, data.ler_manifesto(a.dados) or {})
         r = {"historico": A.historico(h), "estatistica": A.estatistica(h), "pares": pares, "entropia": A.entropia(h), "padroes": A.padroes(h),
-             "temporal": A.temporal(h), "modelo": m, "backtest": bt, "ranking": rk, "portao": g}
-        R.registrar(RES, rk, {"backtest.json": bt, "portao.json": g, "analises.json": {k: r[k] for k in ("historico", "estatistica", "pares", "entropia", "padroes", "temporal")}}, time.time() - t0)
+             "temporal": A.temporal(h), "modelo": m, "backtest": bt, "ranking": rk, "estabilidade": est, "portao": g}
+        R.registrar(RES, rk, {"backtest.json": bt, "portao.json": g, "estabilidade.json": est, "analises.json": {k: r[k] for k in ("historico", "estatistica", "pares", "entropia", "padroes", "temporal")}}, time.time() - t0)
     else:
         sys.exit(f"comando desconhecido: {cmd}\n{__doc__}")
     print(_json(r) if a.json else resumo(cmd, r))
     print(f"\n({time.time()-t0:.1f}s; resultados em cache em .msq_cache/)", file=sys.stderr)
+
+
+def sincronizar(a, fontes, planilha=None):
+    try: r = data.sincronizar(a.dados, fontes, planilha, conferir=a.conferir, aceitar_oficial=a.aceitar_oficial)
+    except data.DadosInvalidos as e: sys.exit(f"Sincronização recusada: {e}")
+    except (OSError, ValueError) as e: sys.exit(f"Sem sincronizar: {e}. O histórico salvo não foi alterado.")
+    if not planilha and r["fontes"].get("dataset_aberto") == "ok":
+        n, falhas = data.baixar_ganhadores(data.carregar(a.dados), data.caminho_ganhadores(a.dados))
+        if n: print(f"- ganhadores baixados de {n} concursos")
+        if falhas: print(f"- aviso: sem ganhadores em {len(falhas)} concursos (ex.: {falhas[0]})")
+    print(resumo("sincronia", r))
+
+
+def status(a):
+    """Painel curto do último estado registrado; não recalcula nada."""
+    m, ex, t = data.ler_manifesto(a.dados), R.ler_execucoes(RES), R.ler_testes(RES)
+    L = [resumo("sincronia", m) if m else "**Base**: nunca sincronizada", f"- arquivo confere com a sincronização: {'sim' if m and data._sha(a.dados) == m['sha256'] else 'NÃO'}",
+         f"**Testes**: {t['status']}" + (f" ({t['aprovados']})" if "aprovados" in t else "")]
+    if ex:
+        e = ex[-1]
+        L += [f"**Última execução** {e.get('id', e['quando'])}: {_mi(e['combinacoes'])} combinações, {e['segundos_total']} s, portão {'aprovado' if e.get('portao_aprovado') else 'não avaliado ou reprovado'}"]
+        L += [f"- jogo {i}: {' '.join(f'{x:02d}' for x in j)}" for i, j in enumerate(e["jogos"], 1)]
+    return "\n".join(L)
 
 
 def modelo(h, dados):
@@ -139,7 +162,8 @@ def testar():
     import glob, re, subprocess
     from concurrent.futures import ThreadPoolExecutor
     t = time.time()
-    arqs = sorted(glob.glob(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "tests", "test_*.py")))
+    arqs = sorted(glob.glob(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "tests", "test_*.py")),
+                  key=lambda f: ("universo" not in f, "skills" not in f, "ranking" not in f))  # os mais longos primeiro
     um = lambda f: subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", f], capture_output=True, text=True)
     with ThreadPoolExecutor(max(1, (os.cpu_count() or 2) - 1)) as ex: ps = list(ex.map(um, arqs))  # um processo por arquivo
     n = {}
@@ -162,6 +186,12 @@ def _mi(n): return f"{n:,}".replace(",", ".")
 def resumo(cmd, r):
     """Saída curta em Markdown (economiza contexto: só o essencial)."""
     L = []
+    if cmd == "sincronia":
+        L = [f"**Base histórica v{r['versao']}**: {r['concursos']} concursos, até o {r['ultimo']} ({r['data_ultimo']}); {r['novos']} novos; sha256 {r['sha256'][:16]}",
+             f"- sincronizada em {r['quando_utc']}; fontes: " + ", ".join(f"{k} {v}" for k, v in r["fontes"].items()),
+             f"- ausentes: {r['ausentes'][:10] or 'nenhum'}; divergências: {len(r['divergencias'])}",
+             f"- conferidos com a Caixa: {r['conferidos_com_caixa']} de {r['concursos']}" + ("" if r["conferida_com_caixa"] else " → PENDENTE: rode no seu computador ou importe a planilha oficial")]
+        return "\n".join(L)
     if cmd == "validar":
         L += [f"**Dados válidos**: {r['sorteios']} sorteios, concursos {r['concursos'][0]}–{r['concursos'][1]} ({r['datas'][0]} a {r['datas'][1]})"]
         L += [f"- aviso: {x}" for x in r["avisos"]] or ["- sem avisos"]
@@ -180,12 +210,14 @@ def resumo(cmd, r):
         top = r["por_dezena"][:10]
         L += [f"**Atraso atual** (média teórica {r['media_teorica']:.0f} sorteios)",
               "- " + ", ".join(f"{x['dezena']}: {x['atual']}" for x in top),
+              f"- intervalos entre aparições: média {r['intervalos']['media']:.2f}, mediana {r['intervalos']['mediana']:.0f} (teóricas {r['media_teorica']:.0f} e {r['intervalos']['mediana_teorica']:.0f})" + (f"; ajuste à distribuição geométrica p = {r['intervalos']['p_geometrica']:.2f}" if r["intervalos"]["p_geometrica"] is not None else ""),
               "- atraso não aumenta a chance da dezena: cada sorteio é independente (chance de sair continua 10%)."]
     elif cmd == "pares":
         L += [f"**Pares mais frequentes** (esperado {r['esperado_par']:.1f}): " + ", ".join(f"{p[0]}-{p[1]} ({c})" for p, c in r["pares_top"][:8]),
               f"**Trincas** (esperado {r['esperado_trinca']:.2f}): " + ", ".join(f"{'-'.join(map(str,t))} ({c})" for t, c in r["trincas_top"][:5]),
               f"- trincas que nunca saíram: {r['trincas_nunca']} de 34.220",
-              f"- par campeão x campeão de históricos aleatórios (típico {r['par_campeao_tipico']:.0f}): p = {r['p_par_campeao']:.3f}; trinca (típica {r['trinca_campea_tipica']:.0f}): p = {r['p_trinca_campea']:.3f}"]
+              f"- par campeão x campeão de históricos aleatórios (típico {r['par_campeao_tipico']:.0f}): p = {r['p_par_campeao']:.3f}; trinca (típica {r['trinca_campea_tipica']:.0f}): p = {r['p_trinca_campea']:.3f}",
+              f"- pares com p < 0,05: {r['pares_p_menor_5pct']} de 1.770; após corrigir para vários testes: {r['pares_significativos_fdr']}. Estabilidade entre metades: correlação {r['corr_pares_metades']:.3f} (p = {r['p_corr_pares']:.3f})"]
     elif cmd == "estatistica":
         L += [f"**Uniformidade**: qui-quadrado {r['chi2']:.1f} (gl 59), p = {r['p_valor']:.3f}; z entre {r['z_min']:.2f} e {r['z_max']:.2f}",
               "**Probabilidade exata por jogo de 6**: " + ", ".join(f"{k} acertos: {v:.2e}" for k, v in r["prob_acertos"].items() if k >= 3)]
@@ -212,8 +244,15 @@ def resumo(cmd, r):
         L += [f"**Benchmark** ({r['motor']}, {r['nucleos']} núcleos)", "| Threads | Lote | Milhões/s | Pico RAM (MB) |", "|---|---|---|---|"]
         L += [f"| {x['threads']} | {_mi(x['lote'])} | {x['milhoes_por_s']} | {x['pico_ram_mb']} |" for x in r["medicoes"]]
         L += [f"- paralelo {r['ganho_paralelo']}x mais rápido; escolhida {r['escolhida']}; universo em cerca de {r['estimativa_universo_s']} s"]
+    elif cmd == "reproduzir":
+        L += [f"**Reprodução da execução {r['id'] or r['quando']}**: jogos {'iguais' if r['mesmos_jogos'] else 'DIFERENTES'}, hash {'igual' if r['mesmo_hash'] else 'diferente'}"
+              + (f"; mudou desde então: {', '.join(r['mudou'])}" if r["mudou"] else "")]
+    elif cmd == "estabilidade":
+        if not r: return "**Estabilidade**: não se aplica (sem modelo de popularidade)"
+        L += [f"**Estabilidade da classificação** ({r['variacoes']} variações dos pesos): {'estável' if r['estavel'] else 'INSTÁVEL'}",
+              "- percentil de popularidade de cada finalista (0 = menos popular), mediano / pior: " + ", ".join(f"{a:.1f}/{b:.1f}" for a, b in zip(r["percentil_mediano"], r["percentil_pior"]))]
     elif cmd == "portao":
-        L += ["**Portão de qualidade: " + ("APROVADO" if r["aprovado"] else "REPROVADO") + "**"] + [f"- {'ok' if v else 'FALHOU'}: {k}" for k, v in r["itens"].items()]
+        L += ["**Portão de qualidade: " + ("REPROVADO" if not r["aprovado"] else "APROVADO" if r["completo"] else "APROVADO COM PENDÊNCIA") + "**"] + [f"- PENDENTE: {x}" for x in r["pendencias"]] + [f"- {'ok' if v else 'FALHOU'}: {k}" for k, v in r["itens"].items()]
     elif cmd == "montecarlo":
         L += [f"**Monte Carlo**: {r['sorteios_simulados']:,} sorteios × {r['jogos']} jogo(s)".replace(",", ".")]
         L += [f"- {k} acertos: simulado {r['simulado'][k]:.6f} | exato {r['exato'][k]:.6f}" for k in range(7)]
@@ -245,7 +284,7 @@ def resumo(cmd, r):
               f"- hash do resultado: {r['hash_resultado'][:16]}", f"- {x['aviso']}"]
     elif cmd == "tudo":
         return "\n\n".join(resumo(k, v) for k, v in r.items()).replace(f"\n_{AVISO}_", "")
-    if cmd not in ("ranking", "final-ranking", "validar", "benchmark", "portao"):
+    if cmd not in ("ranking", "final-ranking", "validar", "benchmark", "portao", "reproduzir", "estabilidade"):
         L.append(f"\n_{AVISO}_")
     return "\n".join(L)
 

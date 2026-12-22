@@ -1,5 +1,5 @@
 """Leitura, validação, download e cache dos resultados históricos."""
-import csv, datetime as dt, hashlib, json, os, time, urllib.request
+import csv, datetime as dt, hashlib, json, os, time, urllib.error, urllib.request
 from dataclasses import dataclass
 import numpy as np
 
@@ -75,6 +75,9 @@ def carregar(caminho):
     if not linhas or set(CAMPOS) - set(linhas[0].keys()):
         raise DadosInvalidos(f"cabeçalho esperado: {','.join(CAMPOS)}")
     conc, datas, dez, avisos = validar_linhas(linhas)
+    m = ler_manifesto(caminho)
+    if m and m.get("sha256") != hashlib.sha256(bruto.encode()).hexdigest():
+        avisos.append("o arquivo mudou depois da última sincronização validada (hash diferente)")
     h = Historico(np.array(conc), np.array([x if x is not None else "NaT" for x in datas], dtype="datetime64[D]"),
                   np.array(dez, dtype=np.int16), hashlib.sha256(bruto.encode()).hexdigest()[:16], avisos)
     h.dezenas.setflags(write=False)
@@ -89,62 +92,201 @@ def salvar(caminho, registros):
             w.writerow([c, d, *sorted(ns)])
 
 
-def _get(url, tentativas=4):
+class FonteIndisponivel(OSError):
+    pass
+
+
+def _abrir(url, tentativas=3, aceita="application/json"):
+    """Bytes da URL. Recusa (4xx) não é insistida; falha de rede ou 5xx tem nova tentativa."""
     for k in range(tentativas):
         try:
-            req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0", "Accept": "application/json"})
-            with urllib.request.urlopen(req, timeout=30) as r:
-                return json.load(r)
-        except Exception:
-            if k == tentativas - 1: raise
-            time.sleep(2 ** k)
+            req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0", "Accept": aceita})
+            with urllib.request.urlopen(req, timeout=60) as r: return r.read()
+        except urllib.error.HTTPError as e:
+            if e.code < 500 or k == tentativas - 1: raise FonteIndisponivel(f"HTTP {e.code}") from e
+        except OSError as e:
+            if k == tentativas - 1: raise FonteIndisponivel(str(getattr(e, "reason", e))) from e
+        time.sleep(2 ** k)
 
 
-def baixar(caminho, pausa=0.15, log=print):
-    """Baixa da API oficial da Caixa só os concursos que faltam no CSV."""
-    existentes = {}
+def _get(url):
+    try: return json.loads(_abrir(url))
+    except ValueError as e: raise FonteIndisponivel("resposta não é JSON") from e
+
+
+# ---- sincronização: Caixa primeiro; dataset aberto só quando ela recusa ----
+
+PLANILHA = "https://servicebus2.caixa.gov.br/portaldeloterias/api/resultados/download?modalidade=Mega-Sena"
+ABERTO = "https://valorfinal.com.br/dados/loterias/megasena.csv"  # dataset aberto (CC BY 4.0)
+FONTES = ("caixa_planilha", "caixa_api", "dataset_aberto")
+
+
+def _irmao(caminho, nome):
+    return os.path.join(os.path.dirname(os.path.abspath(caminho)), nome)
+
+
+def ler_manifesto(caminho):
+    p = _irmao(caminho, "sincronizacao.json")
+    if not os.path.exists(p): return None
+    try:
+        with open(p, encoding="utf-8") as f: m = json.load(f)
+    except ValueError as e: raise DadosInvalidos(f"manifesto de sincronização corrompido: {p}") from e
+    return m if m.get("arquivo") == os.path.basename(caminho) else None
+
+
+def registro_caixa(j, n):
+    """Converte e valida UMA resposta da API da Caixa. Qualquer dúvida é erro; nada é completado por suposição."""
+    try:
+        num, d = int(j["numero"]), dt.datetime.strptime(j["dataApuracao"], "%d/%m/%Y").date()
+        ns = [int(x) for x in j["listaDezenas"]]
+    except (KeyError, TypeError, ValueError) as e: raise DadosInvalidos(f"concurso {n}: resposta incompleta ({e})") from e
+    if num != n: raise DadosInvalidos(f"concurso {n}: a fonte respondeu o concurso {num}")
+    if j.get("tipoJogo") not in (None, "MEGA_SENA"): raise DadosInvalidos(f"concurso {n}: jogo {j['tipoJogo']}")
+    if len(ns) != 6: raise DadosInvalidos(f"concurso {n}: {len(ns)} dezenas")
+    try: validar_linhas([dict(zip(CAMPOS, (num, d.isoformat(), *ns)))])
+    except DadosInvalidos as e: raise DadosInvalidos(f"concurso {n}: {str(e).removeprefix('linha 2: ')}") from e
+    ordem = j.get("dezenasSorteadasOrdemSorteio")
+    if ordem and sorted(map(int, ordem)) != sorted(ns): raise DadosInvalidos(f"concurso {n}: a ordem de sorteio não bate com as dezenas")
+    fx = {int(x["faixa"]): x for x in j.get("listaRateioPremio") or []}
+    g = tuple(float(fx[k][c] or 0) for k in (1, 2, 3) for c in ("numeroDeGanhadores", "valorPremio")) if {1, 2, 3} <= fx.keys() else None
+    return (num, d.isoformat(), sorted(ns)), g
+
+
+def _ler_oficiais(caminho):
+    """Registros já obtidos da Caixa ({concurso: (data, dezenas)}): não são baixados de novo. Linha cortada é ignorada."""
+    p, out = _irmao(caminho, "caixa_oficial.jsonl"), {}
+    if os.path.exists(p):
+        with open(p, encoding="utf-8") as f:
+            for l in f:
+                try: c, d, ns = json.loads(l)[:3]; validar_linhas([dict(zip(CAMPOS, (c, d, *ns)))]); out[c] = (d, sorted(ns))
+                except (ValueError, TypeError): continue
+    return out
+
+
+def _da_planilha(origem, oficiais, ganh):
+    regs, g = ler_planilha(origem)
+    validar_linhas([dict(zip(CAMPOS, (c, d, *ns))) for c, d, ns in sorted(regs)])  # inclui duplicidade
+    oficiais.update({c: (d, sorted(ns)) for c, d, ns in regs}); ganh.update(g)
+    return max(c for c, _, _ in regs)
+
+
+def sincronizar(caminho, fontes=FONTES, planilha=None, conferir=30, aceitar_oficial=False, pausa=0.15, log=print):
+    """Traz concursos novos, confere os já salvos com a Caixa e só grava se tudo validar. Devolve o relatório.
+
+    - `planilha`: arquivo .xlsx baixado do site da Caixa pelo usuário (dispensa a rede).
+    - `conferir`: quantos concursos já salvos, ainda sem registro oficial, consultar na API (0 = nenhum).
+    - Divergência com a Caixa interrompe tudo, sem gravar; `aceitar_oficial=True` corrige pelo valor oficial e guarda cópia.
+    """
+    t0 = dt.datetime.now(dt.timezone.utc)
+    local, antes_hash = {}, None
     if os.path.exists(caminho):
-        h = carregar(caminho)
-        existentes = {int(c): (int(c), "" if np.isnat(d) else str(d), [int(x) for x in ns]) for c, d, ns in zip(h.concursos, h.datas, h.dezenas)}
-    ultimo = _get(API)["numero"]
-    novos = 0
-    cg = caminho_ganhadores(caminho); ganh = carregar_ganhadores(cg)
-    for n in range(1, ultimo + 1):
-        if n in existentes: continue
-        j = _get(f"{API}{n}")
-        d = dt.datetime.strptime(j["dataApuracao"], "%d/%m/%Y").date().isoformat()
-        existentes[n] = (n, d, [int(x) for x in j["listaDezenas"]])
-        fx = {int(x["faixa"]): x for x in j.get("listaRateioPremio") or []}
-        if {1, 2, 3} <= fx.keys():
-            ganh[n] = tuple(float(fx[k][c] or 0) for k in (1, 2, 3) for c in ("numeroDeGanhadores", "valorPremio"))
-        novos += 1
-        if novos % 200 == 0:
-            salvar(caminho, existentes.values()); salvar_ganhadores(cg, ganh); log(f"  {n}/{ultimo} concursos")
-        time.sleep(pausa)
-    salvar(caminho, existentes.values())
-    if ganh: salvar_ganhadores(cg, ganh)
-    return ultimo, novos
+        h = carregar(caminho); antes_hash = _sha(caminho)
+        local = {int(c): ("" if np.isnat(d) else str(d), [int(x) for x in ns]) for c, d, ns in zip(h.concursos, h.datas, h.dezenas)}
+    ant = ler_manifesto(caminho) or {}
+    oficiais = _ler_oficiais(caminho); guardados = set(oficiais); aberto, ganh = {}, {}
+    rel = {"quando_utc": t0.isoformat(timespec="seconds"), "fontes": {}, "erros": [], "divergencias": []}
+    ultimo = 0
+
+    def tentar(nome, fn):
+        nonlocal ultimo
+        try: ultimo = max(ultimo, fn()); rel["fontes"][nome] = "ok"; return True
+        except (OSError, DadosInvalidos) as e: rel["fontes"][nome] = f"falhou: {e}"; rel["erros"].append(f"{nome}: {e}"); return False
+
+    def por_planilha():
+        b = _abrir(PLANILHA, aceita="*/*")
+        if b[:2] != b"PK": raise DadosInvalidos("a resposta não é uma planilha .xlsx")
+        p = _irmao(caminho, "Mega-Sena-caixa.xlsx"); os.makedirs(os.path.dirname(p), exist_ok=True)
+        with open(p + ".tmp.xlsx", "wb") as f: f.write(b)
+        u = _da_planilha(p + ".tmp.xlsx", oficiais, ganh); os.replace(p + ".tmp.xlsx", p)
+        rel["sha256_planilha"] = _sha(p); return u
+
+    def por_api():
+        j = _get(API); u = int(j["numero"])
+        sem = [n for n in range(u, 0, -1) if n in local and n not in oficiais][:conferir]
+        alvo = sorted([n for n in range(1, u + 1) if n not in local and n not in oficiais] + sem)
+        os.makedirs(os.path.dirname(os.path.abspath(caminho)), exist_ok=True)
+        with open(_irmao(caminho, "caixa_oficial.jsonl"), "a", encoding="utf-8") as f:
+            for k, n in enumerate(alvo, 1):  # gravado um a um: interromper não perde o que já veio
+                try: (c, d, ns), g = registro_caixa(j if n == u else _get(f"{API}{n}"), n)
+                except DadosInvalidos as e: rel["erros"].append(str(e)); continue
+                oficiais[c] = (d, ns); guardados.add(c)
+                if g: ganh[c] = g
+                f.write(json.dumps([c, d, ns]) + "\n"); f.flush()
+                if k % 200 == 0: log(f"  {k}/{len(alvo)} concursos da Caixa")
+                if n != u: time.sleep(pausa)
+        return u
+
+    def por_aberto():
+        regs = [(int(l["concurso"]), l["data"], [int(x) for x in l["dezenas"].split()]) for l in csv.DictReader(_abrir(ABERTO, aceita="*/*").decode("utf-8").splitlines(), delimiter=";")]
+        validar_linhas([dict(zip(CAMPOS, (c, d, *ns))) for c, d, ns in regs])
+        aberto.update({c: (d, sorted(ns)) for c, d, ns in regs}); return max(aberto)
+
+    # só o .xlsx é tratado como registro da Caixa; um CSV qualquer vale como fonte secundária
+    if planilha: tentar("planilha_informada", lambda: _da_planilha(planilha, oficiais if str(planilha).lower().endswith((".xlsx", ".xlsm")) else aberto, ganh))
+    if "caixa_planilha" in fontes: tentar("caixa_planilha", por_planilha)
+    api_ok = "caixa_api" in fontes and tentar("caixa_api", por_api)
+    if "dataset_aberto" in fontes and not api_ok and rel["fontes"].get("caixa_planilha") != "ok" and not planilha: tentar("dataset_aberto", por_aberto)
+    if "ok" not in rel["fontes"].values():
+        rel["concluida"] = False; _registrar(caminho, rel); raise FonteIndisponivel("nenhuma fonte respondeu: " + "; ".join(rel["erros"]))
+
+    # conferência campo a campo com cada fonte
+    for nome, fonte in (("caixa", oficiais), ("dataset aberto", aberto)):
+        for c in sorted(set(local) & set(fonte)):
+            (dl, nl), (df, nf) = local[c], fonte[c]
+            if nl != nf or (dl and dl != df): rel["divergencias"].append({"concurso": c, "fonte": nome, "local": [dl, nl], "na_fonte": [df, nf]})
+    ruins = [x for x in rel["divergencias"] if x["fonte"] != "caixa" or not aceitar_oficial]
+    if ruins:
+        rel["concluida"] = False; _registrar(caminho, rel)
+        raise DadosInvalidos(f"divergência em {len(ruins)} concurso(s) (ex.: {ruins[0]}): nada foi alterado")
+
+    final = {**aberto, **local, **{c: v for c, v in oficiais.items() if c not in local or aceitar_oficial or not local[c][0]}}
+    tmp = caminho + ".novo"; salvar(tmp, [(c, d, ns) for c, (d, ns) in final.items()])
+    try:
+        h = carregar(tmp)
+        lido = {int(c): ("" if np.isnat(d) else str(d), ns) for c, d, ns in zip(h.concursos, h.datas, h.dezenas.tolist())}
+        if lido != {c: (d, sorted(ns)) for c, (d, ns) in final.items()}: raise DadosInvalidos("o arquivo gravado não confere com o que foi recebido")
+    except DadosInvalidos as e:
+        os.remove(tmp); rel["concluida"] = False; rel["erros"].append(str(e)); _registrar(caminho, rel); raise
+    if _sha(tmp) == antes_hash: os.remove(tmp)
+    else:
+        if antes_hash and rel["divergencias"]:  # correção de dado antigo: guarda a versão anterior
+            import shutil
+            shutil.copy2(caminho, _irmao(caminho, f"megasena-antes-{antes_hash[:12]}.csv"))
+        os.replace(tmp, caminho)
+    cg = caminho_ganhadores(caminho); g0 = carregar_ganhadores(cg)
+    if any(g0.get(c) != v for c, v in ganh.items()): salvar_ganhadores(cg, {**g0, **ganh})
+    novos_of = sorted(set(oficiais) - guardados)
+    if novos_of:
+        with open(_irmao(caminho, "caixa_oficial.jsonl"), "a", encoding="utf-8") as f:
+            for c in novos_of: f.write(json.dumps([c, *oficiais[c]]) + "\n")
+
+    aus = sorted(set(range(1, max(ultimo, max(final)) + 1)) - set(final))
+    conf = sorted(c for c in final if c in oficiais and tuple(oficiais[c]) == tuple(final[c]))
+    sha = _sha(caminho)
+    rel.update(arquivo=os.path.basename(caminho), versao=int(ant.get("versao", 0)) + (ant.get("sha256") != sha), sha256=sha, concursos=len(final),
+               ultimo=max(final), ultimo_na_fonte=ultimo, data_ultimo=final[max(final)][0], novos=len(set(final) - set(local)), ausentes=aus,
+               conferidos_com_caixa=len(conf), pendentes_de_conferencia=len(final) - len(conf),
+               completa=not aus and max(final) >= ultimo, conferida_com_caixa=len(conf) == len(final), concluida=True)
+    with open(_irmao(caminho, "sincronizacao.json") + ".tmp", "w", encoding="utf-8") as f: json.dump(rel, f, ensure_ascii=False, indent=1)
+    os.replace(_irmao(caminho, "sincronizacao.json") + ".tmp", _irmao(caminho, "sincronizacao.json"))
+    _registrar(caminho, rel)
+    return rel
 
 
-ABERTO = "https://valorfinal.com.br/dados/loterias/megasena.csv"  # dataset aberto (CC BY 4.0), para quando a Caixa recusar
+def _sha(p):
+    with open(p, "rb") as f: return hashlib.sha256(f.read()).hexdigest()
 
 
-def atualizar(caminho, ultimos=1000, log=print):
-    """Atualiza pelo dataset aberto. Recusa a atualização se algum concurso já salvo mudar."""
-    req = urllib.request.Request(ABERTO, headers={"User-Agent": "Mozilla/5.0"})
-    with urllib.request.urlopen(req, timeout=60) as r: txt = r.read().decode("utf-8")
-    regs = [(int(l["concurso"]), l["data"], [int(x) for x in l["dezenas"].split()]) for l in csv.DictReader(txt.splitlines(), delimiter=";")]
-    novos = {c: sorted(ns) for c, _, ns in regs}; antes = 0
-    if os.path.exists(caminho):
-        h = carregar(caminho); antes = len(h)
-        dif = [int(c) for c, ns in zip(h.concursos, h.dezenas.tolist()) if novos.get(int(c)) != ns]
-        if dif: raise DadosInvalidos(f"a fonte diverge do histórico local nos concursos {dif[:5]}: nada foi alterado")
-    tmp = caminho + ".novo"; salvar(tmp, regs)
-    try: h = carregar(tmp)
-    except DadosInvalidos: os.remove(tmp); raise
-    os.replace(tmp, caminho)
-    n, falhas = baixar_ganhadores(h, caminho_ganhadores(caminho), ultimos, log=log)
-    return h, len(h) - antes, n, falhas
+def _registrar(caminho, rel):
+    """Histórico de sincronizações, inclusive as que falharam."""
+    p = _irmao(caminho, "sincronizacoes.jsonl"); os.makedirs(os.path.dirname(p), exist_ok=True)
+    r = {**rel, "ausentes": rel.get("ausentes", [])[:50], "divergencias": rel["divergencias"][:20]}
+    with open(p, "a", encoding="utf-8") as f: f.write(json.dumps(r, ensure_ascii=False) + "\n")
+
+
+def horas_desde_sincronizacao(caminho):
+    m = ler_manifesto(caminho)
+    return None if not m else (dt.datetime.now(dt.timezone.utc) - dt.datetime.fromisoformat(m["quando_utc"])).total_seconds() / 3600
 
 
 def caminho_ganhadores(caminho):
@@ -158,8 +300,16 @@ def _norm(s):
 
 
 def importar_planilha(origem, destino):
-    """Converte a planilha oficial da Caixa (.xlsx) ou um CSV com cabeçalho parecido
-    (Concurso, Data do Sorteio, Bola1..Bola6) para o CSV padrão, e valida."""
+    """Converte uma planilha para um CSV padrão novo e valida. Para juntar com a base existente, use sincronizar(planilha=...)."""
+    regs, ganh = ler_planilha(origem)
+    salvar(destino, regs)
+    if ganh: salvar_ganhadores(caminho_ganhadores(destino), {**carregar_ganhadores(caminho_ganhadores(destino)), **ganh})
+    return carregar(destino)  # valida; levanta DadosInvalidos se algo estiver errado
+
+
+def ler_planilha(origem):
+    """Lê a planilha oficial da Caixa (.xlsx) ou um CSV com cabeçalho parecido (Concurso, Data do Sorteio, Bola1..Bola6).
+    Devolve ([(concurso, data, dezenas)], {concurso: ganhadores e prêmios})."""
     linhas = []
     if str(origem).lower().endswith((".xlsx", ".xlsm")):
         import openpyxl
@@ -193,9 +343,8 @@ def importar_planilha(origem, destino):
             d = dt.datetime.strptime(s, "%d/%m/%Y").date() if "/" in s else dt.date.fromisoformat(s[:10])
         regs.append((int(float(r[ic])), d.isoformat(), [int(float(r[j])) for j in ib]))
         if None not in cg: ganh[regs[-1][0]] = tuple(val(r[j]) for j in cg)
-    salvar(destino, regs)
-    if ganh: salvar_ganhadores(caminho_ganhadores(destino), {**carregar_ganhadores(caminho_ganhadores(destino)), **ganh})
-    return carregar(destino)  # valida; levanta DadosInvalidos se algo estiver errado
+    if not regs: raise DadosInvalidos("planilha sem concursos")
+    return regs, ganh
 
 
 # ---- ganhadores por faixa (base do modelo de popularidade) ----

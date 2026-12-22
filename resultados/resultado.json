@@ -1,8 +1,8 @@
 {
  "universo": 50063860,
  "combinacoes_avaliadas": 50063860,
- "passagens_completas": 6,
- "avaliacoes_somadas": 300383160,
+ "passagens_completas": 5,
+ "avaliacoes_somadas": 250319300,
  "soma_hash": "4ab37715e11e3670",
  "xor_hash": "785f38cc07b99550",
  "soma_nota": 0,
@@ -16,7 +16,7 @@
   "hash": "15df38d60a59c012"
  },
  "criterio": {
-  "max_em_comum": 0,
+  "max_em_comum": 1,
   "semente_desempate": 2026
  },
  "jogos": [
@@ -46,113 +46,99 @@
     31,
     39,
     46,
+    50,
     55,
-    58,
     60
    ],
-   "nota": -568043,
+   "nota": -692247,
    "empates": 1,
-   "elegiveis": 25827165,
-   "soma": 289,
+   "elegiveis": 44802225,
+   "soma": 281,
    "amplitude": 29,
    "pares": 3,
    "baixos": 0,
    "decadas": 3,
-   "premio_quadra_vs_medio": 1.765,
+   "premio_quadra_vs_medio": 1.998,
    "ja_sorteado": false,
-   "extrapolado": false
+   "extrapolado": true
   },
   {
    "dezenas": [
     20,
-    38,
+    31,
+    40,
     48,
-    53,
     54,
-    59
+    58
    ],
-   "nota": -434642,
+   "nota": -621065,
    "empates": 1,
-   "elegiveis": 12271512,
-   "soma": 272,
-   "amplitude": 39,
-   "pares": 4,
+   "elegiveis": 40256440,
+   "soma": 251,
+   "amplitude": 38,
+   "pares": 5,
    "baixos": 1,
    "decadas": 4,
-   "premio_quadra_vs_medio": 1.544,
+   "premio_quadra_vs_medio": 1.861,
    "ja_sorteado": false,
    "extrapolado": false
   },
   {
    "dezenas": [
-    36,
-    43,
+    38,
     47,
-    49,
-    56,
-    57
+    50,
+    53,
+    58,
+    59
    ],
-   "nota": -335407,
+   "nota": -567034,
    "empates": 1,
-   "elegiveis": 5245786,
-   "soma": 288,
+   "elegiveis": 36319305,
+   "soma": 305,
    "amplitude": 21,
+   "pares": 3,
+   "baixos": 0,
+   "decadas": 3,
+   "premio_quadra_vs_medio": 1.763,
+   "ja_sorteado": false,
+   "extrapolado": false
+  },
+  {
+   "dezenas": [
+    40,
+    43,
+    55,
+    56,
+    57,
+    59
+   ],
+   "nota": -537144,
+   "empates": 1,
+   "elegiveis": 32862320,
+   "soma": 310,
+   "amplitude": 19,
    "pares": 2,
    "baixos": 0,
    "decadas": 3,
-   "premio_quadra_vs_medio": 1.399,
-   "ja_sorteado": false,
-   "extrapolado": false
-  },
-  {
-   "dezenas": [
-    1,
-    16,
-    26,
-    32,
-    34,
-    44
-   ],
-   "nota": -208820,
-   "empates": 1,
-   "elegiveis": 1947792,
-   "soma": 153,
-   "amplitude": 43,
-   "pares": 5,
-   "baixos": 3,
-   "decadas": 5,
-   "premio_quadra_vs_medio": 1.232,
-   "ja_sorteado": false,
-   "extrapolado": false
-  },
-  {
-   "dezenas": [
-    15,
-    21,
-    29,
-    35,
-    42,
-    45
-   ],
-   "nota": -128681,
-   "empates": 1,
-   "elegiveis": 593775,
-   "soma": 187,
-   "amplitude": 30,
-   "pares": 1,
-   "baixos": 3,
-   "decadas": 4,
-   "premio_quadra_vs_medio": 1.137,
+   "premio_quadra_vs_medio": 1.711,
    "ja_sorteado": false,
    "extrapolado": false
   }
  ],
  "diversidade": {
-  "dezenas_cobertas": 36,
-  "max_em_comum": 0,
-  "media_em_comum": 0.0,
+  "dezenas_cobertas": 22,
+  "max_em_comum": 1,
+  "media_em_comum": 1.0,
   "media_em_comum_acaso": 0.6,
-  "repetidas": {}
+  "repetidas": {
+   "31": 2,
+   "40": 3,
+   "50": 3,
+   "55": 2,
+   "58": 2,
+   "59": 2
+  }
  },
  "chance_sena_por_jogo": "1 em 50.063.860",
  "chance_quadra_ou_mais_por_jogo": 0.0004352441062275262,

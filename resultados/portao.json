@@ -1,5 +1,6 @@
 {
  "aprovado": true,
+ "completo": false,
  "itens": {
   "cobertura integral das 50.063.860 combinações": true,
   "auditoria independente aprovada": true,
@@ -9,6 +10,11 @@
   "integridade da base (sem avisos)": true,
   "modelo de popularidade aprovado fora da amostra": true,
   "jogos distintos, válidos, dentro da regra de sobreposição e reproduzíveis": true,
-  "sem vazamento de dados futuros": true
- }
+  "classificação estável a mudanças nos pesos": true,
+  "sem vazamento de dados futuros": true,
+  "base sincronizada, completa e sem divergências": true
+ },
+ "pendencias": [
+  "conferência direta com a Caixa: 0 de 3099 concursos"
+ ]
 }

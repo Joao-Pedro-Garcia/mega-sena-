@@ -90,12 +90,19 @@ def test_cinco_finalistas_reproduziveis_e_portao(com_ganhadores, tmp_path):
     a["benchmark"] = {"medicoes": [1]}
     bt = {"sobreajuste": {"pbo": 0.5}, "apostadores_referencia": 10_000}
     ok = dict(hist=h, r=a, modelo=m, bt=bt, vazamento_ok=True, testes={"status": "aprovados"}, reproduzivel=True)
-    assert R.portao(**ok)["aprovado"]
+    ok["estab"] = P.estabilidade(h, g, m, js, reamostras=5, amostra=20_000)
+    assert ok["estab"]["estavel"] and ok["estab"]["variacoes"] == 15
+    p = R.portao(**ok); assert p["aprovado"] and not p["completo"] and "Caixa" in p["pendencias"][0]
+    assert R.portao(**ok, sinc={"completa": True, "divergencias": [], "conferida_com_caixa": True})["completo"]
+    assert not R.portao(**ok, sinc={"completa": False, "divergencias": []})["aprovado"]
     for k, v in (("vazamento_ok", False), ("testes", {"status": "REPROVADOS"}), ("reproduzivel", False), ("bt", None)):
         assert not R.portao(**{**ok, k: v})["aprovado"]
     man = R.registrar(str(tmp_path / "res"), a, {}, 1.0)
     assert {"quando", "codigo", "base_hash", "config", "sementes", "combinacoes", "hash_resultado", "hash_arquivos", "testes"} <= man.keys()
     assert json.loads((tmp_path / "res" / "execucoes.jsonl").read_text())["combinacoes"] == 50_063_860
+    q = R.reproduzir(h, m, str(tmp_path / "res"), man["id"])
+    assert q["mesmos_jogos"] and q["mesmo_hash"] and not q["mudou"]
+    assert "modelo" in R.reproduzir(h, {**m, "dezenas": [x + i for i, x in enumerate(m["dezenas"])]}, str(tmp_path / "res"))["mudou"]
 
 
 def test_seis_jogos_sem_dezena_repetida(com_ganhadores, tmp_path):
@@ -109,8 +116,8 @@ def test_atualizar_falha_com_mensagem_simples(com_ganhadores, tmp_path, monkeypa
     import importlib.util
     spec = importlib.util.spec_from_file_location("cli2", os.path.join(os.path.dirname(__file__), "..", "scripts", "msq.py"))
     cli = importlib.util.module_from_spec(spec); spec.loader.exec_module(cli)
-    def cai(*a): raise OSError("sem rede")
-    monkeypatch.setattr(cli.data, "atualizar", cai)
+    def cai(*a, **k): raise OSError("sem rede")
+    monkeypatch.setattr(cli.data, "sincronizar", cai)
     with pytest.raises(SystemExit, match="não foi alterado"): cli.main(["atualizar", "--dados", str(tmp_path / "megasena.csv")])
 
 

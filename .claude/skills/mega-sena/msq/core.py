@@ -51,15 +51,20 @@ def distribuicoes_exatas():
     for v in range(1, 61):
         for k in range(6, 0, -1):
             for s in range(345, v - 1, -1): dp[k][s] += dp[k - 1][s - v]
-    dec = {(0, 0): 1}  # (dezenas usadas, linhas ocupadas), linha a linha do volante
-    for _ in range(6):
-        novo = {}
-        for (k, r), c in dec.items():
-            for x in range(0, 7 - k):
-                q = (k + x, r + (x > 0)); novo[q] = novo.get(q, 0) + c * comb(10, x)
-        dec = novo
+    def ocupadas(grupos, tam):  # {(dezenas usadas, grupos ocupados): jogos}, grupo a grupo do volante
+        d = {(0, 0): 1}
+        for _ in range(grupos):
+            novo = {}
+            for (k, r), c in d.items():
+                for x in range(0, 7 - k):
+                    q = (k + x, r + (x > 0)); novo[q] = novo.get(q, 0) + c * comb(tam, x)
+            d = novo
+        return d
+    dec, col = ocupadas(6, 10), ocupadas(10, 6)
     metade = [comb(30, k) * comb(30, 6 - k) for k in range(7)]
     return {"soma": dp[6], "amplitude": [(60 - a) * comb(a - 1, 4) if a >= 5 else 0 for a in range(60)],
             "pares": metade, "baixos": metade, "decadas": [dec.get((6, r), 0) for r in range(7)],
             "consecutivos": [comb(5, 5 - j) * comb(55, 6 - j) for j in range(6)],
+            "distancia_minima": [0] + [comb(60 - 5 * (g - 1), 6) - comb(60 - 5 * g, 6) for g in range(1, 12)],
+            "colunas": [col.get((6, r), 0) for r in range(7)],
             "maior": [comb(m - 1, 5) if m else 0 for m in range(61)]}

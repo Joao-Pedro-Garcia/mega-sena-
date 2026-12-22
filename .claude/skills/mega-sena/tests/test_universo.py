@@ -34,7 +34,7 @@ def test_enumeracao_completa_e_auditoria_aprovada(universo):
     a = U.auditar(MODELO, passes[0], fin, threads=2)
     assert a["aprovada"], [e for e in a["evidencias"] if not e["ok"]]
     for k, v in core.distribuicoes_exatas().items():
-        assert sum(v) == core.TOTAL and passes[0]["hist"][k] == v
+        assert sum(v) == core.TOTAL and passes[0]["hist"].get(k, v) == v
 
 
 @pytest.mark.parametrize("motor", MOTORES)

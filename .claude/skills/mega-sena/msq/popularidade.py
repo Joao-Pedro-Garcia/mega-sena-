@@ -11,6 +11,7 @@ LAMBDAS = (0.1, 1, 3, 10, 30, 100, 300)
 MODELOS = ("M0", "M1", "M2", "M3")
 ESCALA = 1_000_000
 MIN_CONCURSOS = 300
+JANELA = 1000  # só os concursos mais recentes: o comportamento dos apostadores muda com o tempo
 
 
 def atributos(dez, nome):
@@ -31,7 +32,7 @@ def atributos(dez, nome):
 def alvo(hist, ganhadores):
     """(índices no histórico, y centrado por bloco, id do bloco), em ordem cronológica, sem concursos especiais."""
     idx, y = [], []
-    for i, c in enumerate(hist.concursos):
+    for i, c in list(enumerate(hist.concursos))[-JANELA:]:
         g = ganhadores.get(int(c))
         if not g or g[4] <= 0 or g[5] <= 0: continue
         md = str(hist.datas[i])[5:]
@@ -92,7 +93,7 @@ def treinar(hist, ganhadores):
         q = np.argsort(np.argsort(pred)) * 5 // len(pred)
         rel.update(corr_teste=r, ic95_corr_teste=ic, r2_teste=float(1 - ((y[te] - pred) ** 2).sum() / (y[te] ** 2).sum()),
                    premio_quadra_por_quinto=[float(np.exp(-y[te][q == k].mean())) for k in range(5)], aprovado=ic[0] > 0)
-        esp = [i for i in range(len(hist)) if str(hist.datas[i])[5:] in ("12-31", "01-01") and ganhadores.get(int(hist.concursos[i]), (0,) * 6)[5] > 0]
+        esp = [i for i in range(max(0, len(hist) - JANELA), len(hist)) if str(hist.datas[i])[5:] in ("12-31", "01-01") and ganhadores.get(int(hist.concursos[i]), (0,) * 6)[5] > 0]
         if len(esp) >= 5:  # especiais ficaram fora do ajuste: servem de prova extra (poucos casos)
             from scipy.stats import spearmanr
             rel["especiais"] = {"n": len(esp), "spearman": float(spearmanr(atributos(hist.dezenas[esp], esc) @ ajustar(Xs[esc], y, lam),
@@ -110,6 +111,26 @@ def treinar(hist, ganhadores):
     rel["faixa_observada"] = [int(obs.min()), int(obs.max())]
     return {**final, "relatorio": rel,
             "pesos_antes_do_teste": _inteiros(bt if rel["aprovado"] else np.zeros(0), esc if rel["aprovado"] else "M0")}
+
+
+def estabilidade(hist, ganhadores, modelo, jogos, reamostras=40, amostra=200_000, semente=31):
+    """Reestima os pesos de várias formas e vê em que percentil de popularidade cada finalista fica (docs/CRITERIOS.md)."""
+    from .core import amostrar
+    from .enumeracao import pontuar
+    if modelo["nome"] == "M0": return None
+    idx, y, bl = alvo(hist, ganhadores); d = hist.dezenas[idx]; lam = modelo["relatorio"]["lambda"]; nome = modelo["nome"]
+    rng = np.random.default_rng(semente); X = {m: _centrar(atributos(d, m), bl) for m in {nome, "M3"}}
+    var = {f"lambda {l:g}": (nome, slice(None), l) for l in LAMBDAS}; var["modelo M3"] = ("M3", slice(None), lam)
+    h = len(y) // 2; var["1ª metade"] = (nome, slice(0, h), lam); var["2ª metade"] = (nome, slice(h, None), lam)
+    for k in range(reamostras):
+        var[f"reamostra {k + 1}"] = (nome, np.concatenate([np.flatnonzero(bl == b) for b in rng.integers(0, bl[-1] + 1, bl[-1] + 1)]), lam)
+    c = amostrar(amostra, rng); P = []
+    for m, q, l in var.values():
+        w = _inteiros(ajustar(X[m][q], y[q], l), m)
+        ref = np.sort(pontuar(c, w)); P.append(np.searchsorted(ref, pontuar(jogos, w)) / amostra * 100)
+    P = np.array(P); dentro = (P <= 10).mean(0)
+    return {"variacoes": len(var), "amostra": amostra, "percentil_mediano": np.median(P, 0).round(2).tolist(), "percentil_pior": P.max(0).round(2).tolist(),
+            "pior_variacao": [list(var)[i] for i in P.argmax(0)], "fracao_nos_10pct": dentro.round(3).tolist(), "estavel": bool((dentro >= 0.95).all())}
 
 
 def _inteiros(b, nome):

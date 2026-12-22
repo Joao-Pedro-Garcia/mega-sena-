@@ -167,14 +167,3 @@ def test_data_opcional(tmp_path):
     h = data.carregar(str(p))
     assert len(h) == 2 and any("sem data" in a for a in h.avisos)
     assert analysis.historico(h)["sorteios_por_ano"] == {}
-
-
-def test_data_vazia_sobrevive_a_regravacao(tmp_path, monkeypatch):
-    p = tmp_path / "s.csv"
-    p.write_text("concurso,data,d1,d2,d3,d4,d5,d6\n1,,1,2,3,4,5,6\n")
-    premio = [{"faixa": k, "numeroDeGanhadores": k, "valorPremio": 10.0 * k} for k in (1, 2, 3)]
-    monkeypatch.setattr(data, "_get", lambda u: {"numero": 2} if u == data.API else
-                        {"dataApuracao": "01/02/2000", "listaDezenas": ["07", "08", "09", "10", "11", "12"], "listaRateioPremio": premio})
-    assert data.baixar(str(p), pausa=0) == (2, 1)
-    assert len(data.carregar(str(p))) == 2
-    assert data.carregar_ganhadores(str(tmp_path / "ganhadores.csv"))[2] == (1, 10, 2, 20, 3, 30)

@@ -30,6 +30,16 @@
     "chi2": 4.593448252067668,
     "gl": 3,
     "p_valor": 0.2041048447690776
+   },
+   "distancia_minima": {
+    "chi2": 3.843348153602862,
+    "gl": 7,
+    "p_valor": 0.7976335892225137
+   },
+   "colunas": {
+    "chi2": 4.835080950435509,
+    "gl": 3,
+    "p_valor": 0.18427938114415432
    }
   },
   "amplitude": {
@@ -137,6 +147,10 @@
   "p_par_campeao": 0.936063936063936,
   "p_trinca_campea": 1.0,
   "p_dispersao_pares": 0.06593406593406594,
+  "pares_p_menor_5pct": 90,
+  "pares_significativos_fdr": 0,
+  "corr_pares_metades": 0.029639045674598585,
+  "p_corr_pares": 0.14285714285714285,
   "par_campeao_tipico": 45.0,
   "trinca_campea_tipica": 9.0,
   "n": 3099,
@@ -375,6 +389,8 @@
   "trincas_nunca": 5688
  },
  "entropia": {
+  "concentracao_hhi": 0.01674347479711418,
+  "hhi_minimo": 0.016666666666666666,
   "n": 3099,
   "H": 5.903534076135406,
   "H_max": 5.906890595608519,

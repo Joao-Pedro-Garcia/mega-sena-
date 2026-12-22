@@ -48,7 +48,8 @@ def historico(hist):
     anos = hist.datas[ok].astype("datetime64[Y]").astype(int) + 1970
     ex = distribuicoes_exatas()
     val = {"soma": somas, "amplitude": d[:, 5] - d[:, 0], "pares": pares, "baixos": baixos,
-           "decadas": (np.diff((d - 1) // 10, axis=1) != 0).sum(1) + 1, "consecutivos": consec}
+           "decadas": (np.diff((d - 1) // 10, axis=1) != 0).sum(1) + 1, "consecutivos": consec,
+           "distancia_minima": np.diff(d, axis=1).min(1), "colunas": (np.diff(np.sort((d - 1) % 10, axis=1), axis=1) != 0).sum(1) + 1}
     return {
         "forma_vs_exato": {k: ajuste_exato(v, ex[k]) for k, v in val.items()},
         "amplitude": {"media": float(val["amplitude"].mean()),
@@ -80,7 +81,11 @@ def frequencia(hist, janela=None):
     from scipy.stats import norm
     p_ext = float(min(1.0, 60 * 2 * norm.sf(np.abs(z).max())))  # dezena mais extrema, corrigida por serem 60
     ordem = np.argsort(-cont, kind="stable")
-    return {"n": n, "contagem": cont.tolist(), "esperado": esp, "z": z.round(3).tolist(),
+    acum = np.cumsum(m, 0)[[max(0, n * k // 10 - 1) for k in range(1, 11)]]  # em 10 pontos da história
+    meio = 1.96 * np.sqrt(cont / n * (1 - cont / n) / n)
+    return {"por_epoca": [x.sum(0).tolist() for x in np.array_split(m, 3)], "acumulada": acum.tolist(),
+            "ic95_taxa": [(float(c / n - e), float(c / n + e)) for c, e in zip(cont, meio)],
+            "n": n, "contagem": cont.tolist(), "esperado": esp, "z": z.round(3).tolist(),
             "mais": [int(i + 1) for i in ordem[:10]], "menos": [int(i + 1) for i in ordem[::-1][:10]],
             "chi2": chi2, "gl": 59, "p_valor": p, "p_mais_extrema": p_ext}
 
@@ -89,17 +94,22 @@ def frequencia(hist, janela=None):
 def atraso(hist):
     m = _base(hist)
     n = m.shape[0]
-    res = []
+    res, todos = [], []
     for j in range(60):
         idx = np.flatnonzero(m[:, j])
         if idx.size == 0:
-            res.append({"dezena": j + 1, "atual": n, "max": n, "media": None}); continue
+            res.append({"dezena": j + 1, "atual": n, "max": n, "media": None, "mediana": None, "desvio": None}); continue
         gaps = np.diff(np.concatenate([[-1], idx])) - 1
         res.append({"dezena": j + 1, "atual": int(n - 1 - idx[-1]), "max": int(max(gaps.max(), n - 1 - idx[-1])),
-                    "media": float(gaps.mean())})
+                    "media": float(gaps.mean()), "mediana": float(np.median(gaps)), "desvio": float(gaps.std())})
+        todos.append(gaps)
     res.sort(key=lambda r: -r["atual"])
     # sob independência, o atraso segue geométrica: P(atraso >= a) = 0.9^a, média esperada 9
+    g = np.minimum(np.concatenate(todos), 60) if todos else np.zeros(0, int)
+    esp = len(g) * np.append(P * (1 - P) ** np.arange(60), (1 - P) ** 60); obs = np.bincount(g, minlength=61)
     return {"n": n, "por_dezena": res, "media_teorica": (1 - P) / P,
+            "intervalos": {"total": int(len(g)), "media": float(g.mean()) if len(g) else None, "mediana": float(np.median(g)) if len(g) else None,
+                           "mediana_teorica": 6.0, "p_geometrica": _qui2_p(float(((obs - esp) ** 2 / esp).sum()), 60) if len(g) >= 3000 else None},
             "p_atraso_ge": {r["dezena"]: (1 - P) ** r["atual"] for r in res}}
 
 
@@ -152,7 +162,16 @@ def pares_trincas(hist, top=15, sims=1000, semente=13):
         s = _sorteios(rng, n); q = _cont_pares(s)
         np2.append(q.max()); nd.append(q.var()); np3.append(_cont_trincas(s).max())
     p2 = comb(58, 4) / TOTAL
+    from scipy.stats import binom
+    pv = np.minimum(1, 2 * np.minimum(binom.sf(pc - 1, n, p2), binom.cdf(pc, n, p2)))  # os 1.770 pares, um a um
+    so = np.sort(pv); bh = np.flatnonzero(so <= 0.05 * np.arange(1, len(so) + 1) / len(so))
+    h = n // 2; est = float(np.corrcoef(_cont_pares(hist.dezenas[:h]), _cont_pares(hist.dezenas[h:]))[0, 1])
+    ne = []
+    for _ in range(300):
+        s = _sorteios(rng, n); ne.append(np.corrcoef(_cont_pares(s[:h]), _cont_pares(s[h:]))[0, 1])
     return {"p_par_campeao": p_mc(np2, pc.max()), "p_trinca_campea": p_mc(np3, cont.max()), "p_dispersao_pares": p_mc(nd, pc.var(), "dois"),
+            "pares_p_menor_5pct": int((pv < 0.05).sum()), "pares_significativos_fdr": int(bh[-1] + 1) if len(bh) else 0,
+            "corr_pares_metades": est, "p_corr_pares": p_mc(ne, est),
             "par_campeao_tipico": float(np.median(np2)), "trinca_campea_tipica": float(np.median(np3)),
             "n": n, "pares_top": pares, "esperado_par": esp_par, "par_max_z": float((pc.max() - esp_par) / sqrt(n * p2 * (1 - p2))),
             "trincas_top": trincas, "esperado_trinca": esp_tri, "trincas_nunca": int((cont == 0).sum()),
@@ -173,7 +192,8 @@ def entropia(hist, janela=100, sims=2000, semente=7):
     rng = np.random.default_rng(semente)
     nulo = np.array([_entropia(np.bincount(_sorteios(rng, n).ravel() - 1, minlength=60)) for _ in range(sims)])
     rol = [(_entropia(m[i - janela:i].sum(0))) for i in range(janela, n + 1, max(1, janela // 2))] if n >= janela else []
-    return {"n": n, "H": H, "H_max": log2(60), "nulo_media": float(nulo.mean()), "nulo_p05": float(np.percentile(nulo, 5)),
+    f = m.sum(0) / m.sum()
+    return {"concentracao_hhi": float((f ** 2).sum()), "hhi_minimo": 1 / 60, "n": n, "H": H, "H_max": log2(60), "nulo_media": float(nulo.mean()), "nulo_p05": float(np.percentile(nulo, 5)),
             "p_valor_baixa": p_mc(nulo, H, "menor"), "janela": janela,
             "rolante_min": min(rol) if rol else None, "rolante_max": max(rol) if rol else None}
 

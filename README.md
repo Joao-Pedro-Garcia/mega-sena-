@@ -4,7 +4,7 @@ Análise estatística da Mega-Sena em Python (NumPy). Tem 12 skills em `.claude/
 
 ## Rodar
 ```bash
-./rodar.sh                    # testa, analisa, avalia todas as combinações, audita e mostra 6 jogos
+./rodar.sh                    # testa, analisa, avalia todas as combinações, audita e mostra 5 jogos
 ./rodar.sh atualizar          # atualiza o histórico antes
 ./rodar.sh Mega-Sena.xlsx     # importa a planilha oficial da Caixa antes
 ```
@@ -14,9 +14,12 @@ As 50.063.860 combinações são avaliadas sem amostragem, em lotes com checkpoi
 - **Resultados:** `resultados/` traz os jogos, a auditoria, o benchmark, o backtest, o portão de qualidade e o manifesto `execucoes.jsonl`.
 
 ## Atualizar o histórico
-- **Dataset aberto:** `./rodar.sh atualizar`. Recusa a atualização se algum concurso já salvo mudar.
-- **API da Caixa:** `python3 .claude/skills/mega-sena/scripts/msq.py baixar`. Costuma recusar acessos vindos da nuvem.
-- **Planilha da Caixa:** baixe "Mega-Sena.xlsx" em loterias.caixa.gov.br (Resultados > Mega-Sena) e rode `./rodar.sh Mega-Sena.xlsx`.
+`./rodar.sh` já sincroniza sozinho se a última vez passou de 20 horas. A ordem é: planilha oficial da Caixa, API da Caixa e, só se ela recusar, um dataset aberto.
+
+- **A Caixa recusa acessos da nuvem (403).** Rode no seu computador, ou baixe "Mega-Sena.xlsx" em loterias.caixa.gov.br (Resultados > Mega-Sena) e use `./rodar.sh Mega-Sena.xlsx`.
+- **Ver a situação:** `python3 .claude/skills/mega-sena/scripts/msq.py status`. Mostra quantos concursos já foram conferidos com a Caixa.
+- **Registros:** `dados/sincronizacao.json` (versão, data, hash, ausentes, divergências) e `dados/sincronizacoes.jsonl` (todas as tentativas, inclusive as que falharam).
+- **Proteção:** divergência com a fonte não altera nada. Para corrigir pelo valor da Caixa, use `sincronizar --aceitar-oficial`; a versão anterior é guardada.
 - **Fonte dos sorteios:** ValorFinal (https://valorfinal.com.br/dados/loteria-megasena, CC BY 4.0), conferida com outras duas fontes.
 - **Fonte dos ganhadores e prêmios** (`dados/ganhadores.csv`, concursos 2100 em diante): resultadosdeloteria.com.br. Os valores da quadra foram conferidos com resultadomega.com.br em 45 concursos, sem divergências.
 - Os dados ficam em `dados/megasena.csv` (colunas concurso,data,d1..d6; a data pode ficar vazia). O validador bloqueia duplicatas, dezenas fora de 1..60 e dezenas repetidas. O cache em `.msq_cache/` é refeito sozinho quando os dados mudam.

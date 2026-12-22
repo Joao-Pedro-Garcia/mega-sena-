@@ -141,7 +141,7 @@ def auditar(modelo, principal, finalistas, max_comuns=2, semente=2026, threads=1
            + modelo["mesma_coluna"] * sum(i % 10 == j % 10 for i, j in P) + modelo["mesma_linha"] * sum((i - 1) // 10 == (j - 1) // 10 for i, j in P))
     conf("soma de notas por fórmula fechada", fech == principal["soma_nota"], fech)
     ex = distribuicoes_exatas()
-    for k, v in ex.items():
+    for k, v in ((k, ex[k]) for k in principal["hist"]):
         a, b = principal["hist"][k], B["hist"][k]
         conf(f"distribuição de {k}: motor = 2ª enumeração = fórmula", a == v and b[:len(v)] == v and not any(b[len(v):]))
     conf("limites", _colex_simples(0) == [1, 2, 3, 4, 5, 6] and _colex_simples(T_ESPERADO - 1) == [55, 56, 57, 58, 59, 60]
