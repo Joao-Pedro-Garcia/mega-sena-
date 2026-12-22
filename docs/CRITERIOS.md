@@ -56,6 +56,23 @@ O limite de 2 dezenas em comum já existia no projeto. Ele evita jogos quase igu
 - **22/12/2026, a pedido do usuário e depois dos resultados:** de 5 para 6 jogos, e de até 2 para **nenhuma** dezena em comum entre eles.
   A nota, os pesos e o desempate não mudaram.
 
+- **22/12/2026, a pedido do usuário, registrado antes de calcular os novos jogos:** 5 jogos, com **no máximo 1** dezena em comum entre
+  dois deles ("não precisa ser muito diferente, mas não pode ser igualzinho"). A nota, os pesos e o desempate não mudaram.
+- **Estabilidade da classificação (limite definido antes de medir):** os pesos são reestimados com cada lambda da grade, com o modelo M3,
+  com cada metade dos concursos e em 40 reamostragens por blocos. A classificação é estável se cada finalista ficar entre os 10% menos
+  populares do universo em pelo menos 95% dessas variações. O percentil é estimado em 200.000 jogos sorteados; só esta conferência usa amostra.
+
+## Fórmula, justificativa e limites de cada critério
+| Critério | Fórmula | Por que existe | Limite |
+|---|---|---|---|
+| Nota | soma de `w[d]` nas 6 dezenas; `w` = ridge de `-ln(prêmio da quadra)`, com média zero, em milionésimos | é a única grandeza que a escolha muda | mede quadra, não sena; não enxerga desenhos |
+| Peso de cada dezena | estimado em `dados/modelo_popularidade.json`; lambda pela validação temporal | evita peso arbitrário | muda se o comportamento dos apostadores mudar |
+| Sobreposição | dezenas em comum <= `--comuns` | evita jogos quase iguais | preferência, não ganho de chance |
+| Desempate | menor `splitmix64(máscara XOR 2026)` | reprodutível e sem viés | arbitrário por natureza |
+
+Quatro coisas diferentes, que o relatório não mistura: **nota** (popularidade estimada), **descrição do passado** (frequência, soma, atraso),
+**probabilidade** (1 em 50.063.860 para todos) e **evidência de previsão** (backtest: nenhuma).
+
 ## Análises feitas depois dos resultados (exploratórias, não usadas na escolha)
 - **Janela de 50 concursos.** "Frequentes em 50" fez 0,637 acerto por jogo (esperado 0,600; p com Holm 0,062). Em 800 históricos
   aleatórios, a campeã chegou a esse valor em 2,2% das vezes. Com 200 desempates diferentes, a média foi 0,594 na janela 30, 0,601 na 40,
