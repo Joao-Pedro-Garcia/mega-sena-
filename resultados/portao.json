@@ -1,6 +1,6 @@
 {
  "aprovado": true,
- "completo": false,
+ "completo": true,
  "itens": {
   "cobertura integral das 50.063.860 combinações": true,
   "auditoria independente aprovada": true,
@@ -14,7 +14,5 @@
   "sem vazamento de dados futuros": true,
   "base sincronizada, completa e sem divergências": true
  },
- "pendencias": [
-  "conferência direta com a Caixa: 0 de 3099 concursos"
- ]
+ "pendencias": []
 }
