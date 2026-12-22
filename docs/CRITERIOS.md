@@ -58,6 +58,13 @@ O limite de 2 dezenas em comum já existia no projeto. Ele evita jogos quase igu
 
 - **22/12/2026, a pedido do usuário, registrado antes de calcular os novos jogos:** 5 jogos, com **no máximo 1** dezena em comum entre
   dois deles ("não precisa ser muito diferente, mas não pode ser igualzinho"). A nota, os pesos e o desempate não mudaram.
+- **22/12/2026, a pedido do usuário, registrado antes de calcular a seleção de 6 jogos ("melhores contra todos os resultados anteriores"):**
+  1. Candidatos: o 1% do universo com menor nota (critério validado fora da amostra). As 50.063.860 combinações são pontuadas.
+  2. Entre eles, ordem por: vezes com 4 ou mais acertos nos sorteios já realizados; depois ternos; depois acertos totais; depois menor nota;
+     depois menor índice. As 50.063.860 combinações são contadas contra todos os sorteios.
+  3. Seis jogos, escolhidos nessa ordem, com no máximo 1 dezena em comum entre dois deles.
+  Por que nessa ordem: o desempenho passado sozinho é sobreajuste (testado com os primeiros 80% dos sorteios contra os 20% finais). Usado só como
+  desempate dentro do grupo validado, ele não muda a chance de ninguém e atende ao pedido. O corte de 1% é uma escolha, não uma estimativa.
 - **Estabilidade da classificação (limite definido antes de medir):** os pesos são reestimados com cada lambda da grade, com o modelo M3,
   com cada metade dos concursos e em 40 reamostragens por blocos. A classificação é estável se cada finalista ficar entre os 10% menos
   populares do universo em pelo menos 95% dessas variações. O percentil é estimado em 200.000 jogos sorteados; só esta conferência usa amostra.
