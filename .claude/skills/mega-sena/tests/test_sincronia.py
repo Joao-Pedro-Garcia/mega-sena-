@@ -1,5 +1,5 @@
 """Sincronização contra uma Caixa SIMULADA por HTTP: nada é inventado, alterado em silêncio nem baixado duas vezes."""
-import io, json, threading
+import hashlib, io, json, re, threading, zipfile
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import numpy as np, pytest
 from msq import data
@@ -43,7 +43,16 @@ class Caixa:
         ws.append(["Concurso", "Data do Sorteio", *[f"Bola{i}" for i in range(1, 7)], "Ganhadores 6 acertos", "Rateio 6 acertos", "Ganhadores 5 acertos", "Rateio 5 acertos", "Ganhadores 4 acertos", "Rateio 4 acertos"])
         for n, (d, ns) in self.regs.items():
             a, m, dia = d.split("-"); ws.append([n, f"{dia}/{m}/{a}", *ns[::-1], 1, "R$100,50", 2, "R$201,00", 3, "R$1.301,50"])
-        b = io.BytesIO(); wb.save(b); return b.getvalue()
+        b = io.BytesIO(); wb.save(b)
+        # a planilha real da Caixa declara a dimensão só do cabeçalho: repete o defeito
+        z, out = zipfile.ZipFile(b), io.BytesIO()
+        with zipfile.ZipFile(out, "w") as w:
+            for i in z.namelist():
+                x = z.read(i)
+                if i.endswith("sheet1.xml"):
+                    y = re.sub(rb'<dimension ref="[^"]*"', b'<dimension ref="A1:N1"', x); assert y != x; x = y
+                w.writestr(i, x)
+        return out.getvalue()
 
     def aberto(self):
         return ("concurso;data;dezenas\n" + "\n".join(f"{n};{d};{' '.join(map(str, ns))}" for n, (d, ns) in self.regs.items())).encode()
@@ -164,6 +173,7 @@ def test_planilha_do_usuario_sem_rede(caixa, tmp_path):
     p = tmp_path / "Mega-Sena.xlsx"; p.write_bytes(caixa.planilha())
     r = sinc(caixa, fontes=(), planilha=str(p))
     assert r["conferida_com_caixa"] and iguais(caixa) and not caixa.pedidos
+    assert r["sha256_planilha"] == hashlib.sha256(p.read_bytes()).hexdigest()
 
 
 def test_data_vazia_e_preenchida_pela_fonte(caixa):

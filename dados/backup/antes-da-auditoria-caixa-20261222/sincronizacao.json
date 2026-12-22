@@ -1,0 +1,27 @@
+{
+ "quando_utc": "2026-12-22T16:42:22+00:00",
+ "fontes": {
+  "caixa_planilha": "falhou: HTTP 403",
+  "caixa_api": "falhou: HTTP 403",
+  "dataset_aberto": "ok"
+ },
+ "erros": [
+  "caixa_planilha: HTTP 403",
+  "caixa_api: HTTP 403"
+ ],
+ "divergencias": [],
+ "arquivo": "megasena.csv",
+ "versao": 1,
+ "sha256": "15df38d60a59c01207eb14cf1df495c40c428f5fd2e9518d59daeeeda4f8ecdc",
+ "concursos": 3099,
+ "ultimo": 3099,
+ "ultimo_na_fonte": 3099,
+ "data_ultimo": "2026-12-15",
+ "novos": 0,
+ "ausentes": [],
+ "conferidos_com_caixa": 0,
+ "pendentes_de_conferencia": 3099,
+ "completa": true,
+ "conferida_com_caixa": false,
+ "concluida": true
+}

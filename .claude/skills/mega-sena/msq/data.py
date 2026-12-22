@@ -222,7 +222,8 @@ def sincronizar(caminho, fontes=FONTES, planilha=None, conferir=30, aceitar_ofic
         aberto.update({c: (d, sorted(ns)) for c, d, ns in regs}); return max(aberto)
 
     # só o .xlsx é tratado como registro da Caixa; um CSV qualquer vale como fonte secundária
-    if planilha: tentar("planilha_informada", lambda: _da_planilha(planilha, oficiais if str(planilha).lower().endswith((".xlsx", ".xlsm")) else aberto, ganh))
+    if planilha and tentar("planilha_informada", lambda: _da_planilha(planilha, oficiais if str(planilha).lower().endswith((".xlsx", ".xlsm")) else aberto, ganh)):
+        rel["sha256_planilha"] = _sha(planilha)
     if "caixa_planilha" in fontes: tentar("caixa_planilha", por_planilha)
     api_ok = "caixa_api" in fontes and tentar("caixa_api", por_api)
     if "dataset_aberto" in fontes and not api_ok and rel["fontes"].get("caixa_planilha") != "ok" and not planilha: tentar("dataset_aberto", por_aberto)
@@ -313,7 +314,8 @@ def ler_planilha(origem):
     linhas = []
     if str(origem).lower().endswith((".xlsx", ".xlsm")):
         import openpyxl
-        ws = openpyxl.load_workbook(origem, read_only=True, data_only=True).worksheets[0]
+        # sem read_only: a planilha da Caixa declara a dimensão errada (A1:T1), e esse modo leria só o cabeçalho
+        ws = openpyxl.load_workbook(origem, data_only=True).worksheets[0]
         linhas = [list(r) for r in ws.iter_rows(values_only=True)]
     else:
         with open(origem, newline="", encoding="utf-8-sig") as f:

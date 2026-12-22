@@ -1,15 +1,11 @@
 {
- "quando_utc": "2026-12-22T16:42:22+00:00",
+ "quando_utc": "2026-12-22T18:18:14+00:00",
  "fontes": {
-  "caixa_planilha": "falhou: HTTP 403",
-  "caixa_api": "falhou: HTTP 403",
-  "dataset_aberto": "ok"
+  "planilha_informada": "ok"
  },
- "erros": [
-  "caixa_planilha: HTTP 403",
-  "caixa_api: HTTP 403"
- ],
+ "erros": [],
  "divergencias": [],
+ "sha256_planilha": "315b2c84e0cb08025124017bf4976e289bfba60e064b1eac6763493e316dfd2b",
  "arquivo": "megasena.csv",
  "versao": 1,
  "sha256": "15df38d60a59c01207eb14cf1df495c40c428f5fd2e9518d59daeeeda4f8ecdc",
@@ -19,9 +15,9 @@
  "data_ultimo": "2026-12-15",
  "novos": 0,
  "ausentes": [],
- "conferidos_com_caixa": 0,
- "pendentes_de_conferencia": 3099,
+ "conferidos_com_caixa": 3099,
+ "pendentes_de_conferencia": 0,
  "completa": true,
- "conferida_com_caixa": false,
+ "conferida_com_caixa": true,
  "concluida": true
 }
