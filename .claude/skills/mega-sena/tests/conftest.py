@@ -26,3 +26,18 @@ def cache_isolado(tmp_path, monkeypatch):
 def hist(tmp_path):
     from msq import data
     return data.carregar(escrever_csv(tmp_path / "s.csv"))
+
+
+PESOS = np.random.default_rng(42).normal(0, 0.1, 60)
+
+
+@pytest.fixture
+def com_ganhadores(tmp_path):
+    """Histórico e ganhadores SINTÉTICOS em que a popularidade verdadeira de cada dezena é conhecida (PESOS)."""
+    from msq import data
+    h = data.carregar(escrever_csv(tmp_path / "megasena.csv", n=900, semente=8))
+    rng = np.random.default_rng(1)
+    pop = PESOS[h.dezenas.astype(int) - 1].sum(1) + rng.normal(0, 0.1, len(h))
+    g = {int(c): (0.0, 0.0, 40.0, 30000.0, round(3000 * float(np.exp(x))), round(900 * float(np.exp(-x)), 2)) for c, x in zip(h.concursos, pop)}
+    data.salvar_ganhadores(str(tmp_path / "ganhadores.csv"), g)
+    return h, g

@@ -1,0 +1,148 @@
+{
+ "universo": 50063860,
+ "combinacoes_avaliadas": 50063860,
+ "passagens_completas": 5,
+ "avaliacoes_somadas": 250319300,
+ "soma_hash": "4ab37715e11e3670",
+ "xor_hash": "785f38cc07b99550",
+ "soma_nota": 0,
+ "soma_ligada": "de9a8fffa71e2ef7",
+ "modelo": "M2",
+ "modelo_hash": "1b75c825d9f0fec5",
+ "base": {
+  "concursos": 3099,
+  "ultimo": 3099,
+  "data": "2026-12-15",
+  "hash": "15df38d60a59c012"
+ },
+ "criterio": {
+  "max_em_comum": 2,
+  "semente_desempate": 2026
+ },
+ "jogos": [
+  {
+   "dezenas": [
+    30,
+    40,
+    41,
+    50,
+    51,
+    52
+   ],
+   "nota": -957480,
+   "empates": 1,
+   "elegiveis": 50063860,
+   "soma": 264,
+   "amplitude": 22,
+   "pares": 4,
+   "baixos": 1,
+   "decadas": 4,
+   "premio_quadra_vs_medio": 2.605,
+   "ja_sorteado": false,
+   "extrapolado": true
+  },
+  {
+   "dezenas": [
+    31,
+    39,
+    40,
+    46,
+    50,
+    55
+   ],
+   "nota": -797251,
+   "empates": 1,
+   "elegiveis": 49545990,
+   "soma": 261,
+   "amplitude": 24,
+   "pares": 3,
+   "baixos": 0,
+   "decadas": 3,
+   "premio_quadra_vs_medio": 2.219,
+   "ja_sorteado": false,
+   "extrapolado": true
+  },
+  {
+   "dezenas": [
+    31,
+    41,
+    48,
+    50,
+    58,
+    60
+   ],
+   "nota": -744120,
+   "empates": 1,
+   "elegiveis": 49053900,
+   "soma": 288,
+   "amplitude": 29,
+   "pares": 4,
+   "baixos": 0,
+   "decadas": 3,
+   "premio_quadra_vs_medio": 2.105,
+   "ja_sorteado": false,
+   "extrapolado": true
+  },
+  {
+   "dezenas": [
+    20,
+    40,
+    50,
+    54,
+    59,
+    60
+   ],
+   "nota": -728001,
+   "empates": 1,
+   "elegiveis": 48584538,
+   "soma": 283,
+   "amplitude": 40,
+   "pares": 5,
+   "baixos": 1,
+   "decadas": 4,
+   "premio_quadra_vs_medio": 2.071,
+   "ja_sorteado": false,
+   "extrapolado": true
+  },
+  {
+   "dezenas": [
+    38,
+    40,
+    41,
+    54,
+    55,
+    58
+   ],
+   "nota": -691057,
+   "empates": 1,
+   "elegiveis": 48135258,
+   "soma": 286,
+   "amplitude": 20,
+   "pares": 4,
+   "baixos": 0,
+   "decadas": 3,
+   "premio_quadra_vs_medio": 1.996,
+   "ja_sorteado": false,
+   "extrapolado": true
+  }
+ ],
+ "diversidade": {
+  "dezenas_cobertas": 17,
+  "max_em_comum": 2,
+  "media_em_comum": 2.0,
+  "media_em_comum_acaso": 0.6,
+  "repetidas": {
+   "31": 2,
+   "40": 4,
+   "41": 3,
+   "50": 4,
+   "54": 2,
+   "55": 2,
+   "58": 2,
+   "60": 2
+  }
+ },
+ "chance_sena_por_jogo": "1 em 50.063.860",
+ "chance_quadra_ou_mais_por_jogo": 0.0004352441062275262,
+ "aviso": "Aviso: cada combinação de 6 dezenas tem a mesma chance, 1 em 50.063.860. Estas análises são descritivas; não preveem sorteios nem aumentam a chance de acerto."
+}

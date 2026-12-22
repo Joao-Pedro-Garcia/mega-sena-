@@ -10,25 +10,25 @@ Painel geral das 12 skills. Todas usam o mesmo motor em Python (`msq/` nesta pas
 ## Ordem recomendada
 | # | Skill | Comando `msq.py` | Para quê |
 |---|---|---|---|
-| 1 | `data-validator` | `importar`, `baixar`, `validar` | baixar da Caixa e bloquear dados errados |
+| 1 | `data-validator` | `importar`, `baixar`, `atualizar`, `validar` | obter e bloquear dados errados |
 | 2 | `historical-analyzer` | `historico` | visão geral do histórico |
 | 3 | `frequency-intelligence` | `frequencia` | quantas vezes cada dezena saiu + qui-quadrado |
 | 4 | `delay-analyzer` | `atraso` | atraso atual, máximo e médio |
 | 5 | `pair-triple-analyzer` | `pares` | pares e trincas que saíram juntos |
 | 6 | `statistical-engine` | `estatistica` | probabilidades exatas e uniformidade |
 | 7 | `entropy-analyzer` | `entropia` | aleatoriedade vs. acaso simulado |
-| 8 | `pattern-detector` | `padroes` | padrões testados por Monte Carlo |
+| 8 | `pattern-detector` | `padroes`, `temporal` | padrões testados por Monte Carlo e estabilidade no tempo |
 | 9 | `monte-carlo-simulator` | `montecarlo` | simular milhões de sorteios |
 | 10 | `backtesting-engine` | `backtest` | estratégias no passado, sem olhar o futuro |
-| 11 | `combination-optimizer` | `otimizar` | carteira de jogos menos populares e diversa |
-| 12 | `final-ranking` | `ranking` | resultado final |
+| 11 | `combination-optimizer` | `modelo`, `benchmark`, `otimizar` | popularidade medida e carteira no universo completo |
+| 12 | `final-ranking` | `testar`, `ranking`, `tudo` | resultado final, auditoria e portão de qualidade |
 
 Tudo de uma vez: `msq.py tudo`.
 
 ```bash
 M=$(ls -d .claude/skills/mega-sena ~/.claude/skills/mega-sena 2>/dev/null | head -1)
 python3 "$M/scripts/msq.py" validar          # sempre primeiro
-python3 "$M/scripts/msq.py" ranking --k 10   # jogos finais
+python3 "$M/scripts/msq.py" ranking          # cinco jogos, universo completo
 python3 -m pytest -q "$M/tests"              # testes automáticos do motor
 ```
 
@@ -42,8 +42,12 @@ python3 -m pytest -q "$M/tests"              # testes automáticos do motor
 - `msq/core.py`: binômios, rank e unrank de combinações (índice 0..50.063.859), amostragem uniforme, hipergeométrica
 - `msq/data.py`: CSV, validação, download incremental da Caixa
 - `msq/analysis.py`: histórico, frequência, atraso, pares e trincas, entropia, padrões
-- `msq/combos.py`: pontuação vetorizada, top-N em blocos, carteira
+- `msq/combos.py`: características e diversidade dos jogos
+- `msq/popularidade.py`: modelo de popularidade ajustado a prêmios reais
+- `msq/enumeracao.py`: as 50.063.860 combinações em lotes, com checkpoint, retomada e prova de cobertura
+- `msq/auditoria.py`: segunda implementação independente
+- `msq/benchmark.py`: escolha de threads e tamanho do lote
 - `msq/simulate.py`: Monte Carlo e backtest walk-forward
-- `msq/ranking.py`: ranking final
-- `msq/cache.py`: cache por hash dos dados
+- `msq/ranking.py`: ranking final, manifesto de execuções e portão de qualidade
+- `msq/cache.py`: cache por hash dos dados e do código
 - `scripts/msq.py`: linha de comando; `tests/`: testes automáticos (pytest)

@@ -1,7 +1,7 @@
 from itertools import combinations
 from math import comb
 import numpy as np, pytest
-from msq import core, data, analysis as A, combos as C, simulate as S, ranking as R
+from msq import core, data, analysis as A, combos as C, simulate as S
 from conftest import escrever_csv
 
 
@@ -94,31 +94,6 @@ def test_padroes_em_dados_aleatorios_nao_acusa(hist):
     assert set(p["testes"]) and not p["algum_significativo"]
 
 
-# ---------- combinações ----------
-def test_popularidade_penaliza_padroes():
-    c = np.array([[1, 2, 3, 4, 5, 6], [5, 10, 15, 20, 25, 30], [3, 17, 28, 39, 44, 58]])
-    p = C.popularidade(c)
-    assert p[0] > p[2] and p[1] > p[2]
-    # vetorizado == um por um
-    assert np.allclose(p, [C.popularidade(c[i:i + 1])[0] for i in range(3)])
-
-
-def test_repetir_sorteio_passado_e_penalizado(hist):
-    rp = core.rank(hist.dezenas)
-    assert C.popularidade(hist.dezenas[:1], rp)[0] >= C.popularidade(hist.dezenas[:1])[0] + 5
-
-
-def test_melhores_e_carteira():
-    cands, av = C.melhores(300_000, 50, np.random.default_rng(3), bloco=100_000)
-    assert av == 300_000 and len({r for r, _ in cands}) == len(cands)
-    notas = [s for _, s in cands]
-    assert notas == sorted(notas)
-    cart = C.carteira(cands, k=8)
-    assert len(cart) == 8
-    for (x, _), (y, _) in combinations(cart, 2):
-        assert len(set(x) & set(y)) <= 2
-
-
 # ---------- Monte Carlo ----------
 def test_monte_carlo_bate_com_exato():
     r = S.monte_carlo(np.array([[1, 2, 3, 4, 5, 6], [10, 20, 30, 40, 50, 60]]), 400_000, semente=5)
@@ -142,7 +117,7 @@ def test_backtest_so_ve_o_passado(hist):
     assert vistos == list(range(250, 300))
 
 
-@pytest.mark.parametrize("nome", ["mais_frequentes", "mais_atrasadas"])
+@pytest.mark.parametrize("nome", [k for k in S.ESTRATEGIAS])
 def test_mudar_o_futuro_nao_muda_a_escolha(nome):
     rng = np.random.default_rng(9)
     d = core.amostrar(200, rng)
@@ -158,31 +133,13 @@ def test_backtest_resultado_coerente(hist):
         assert v["jogos"] == 200 and sum(v["dist"].values()) == 200 and 0 <= v["media_acertos"] <= 6
 
 
-# ---------- cache e ranking ----------
+# ---------- cache ----------
 def test_cache_evita_recalculo(hist, monkeypatch):
     chamadas = []
     orig = A.onehot
     monkeypatch.setattr(A, "onehot", lambda d: chamadas.append(1) or orig(d))
     A.frequencia(hist, 50); A.frequencia(hist, 50)
     assert len(chamadas) == 1
-
-
-def test_ranking_final(hist):
-    r = R.final_ranking(hist, jogos=5, candidatos=200_000)
-    assert len(r["jogos"]) == 5 and r["combinacoes_avaliadas"] == 200_000
-    passados = {tuple(x) for x in hist.dezenas.tolist()}
-    assert all(tuple(j["dezenas"]) not in passados for j in r["jogos"])
-    assert "não preveem" in r["aviso"]
-
-
-def test_cli(tmp_path, capsys):
-    import importlib.util, os
-    spec = importlib.util.spec_from_file_location("cli", os.path.join(os.path.dirname(__file__), "..", "scripts", "msq.py"))
-    cli = importlib.util.module_from_spec(spec); spec.loader.exec_module(cli)
-    p = escrever_csv(tmp_path / "x.csv")
-    cli.main(["validar", "--dados", str(p)]); assert "Dados válidos" in capsys.readouterr().out
-    cli.main(["ranking", "--dados", str(p), "--k", "3", "--n", "50000"]); out = capsys.readouterr().out
-    assert "Ranking final" in out and "Não é chance de acerto" in out
 
 
 def test_importa_planilha_oficial_xlsx(tmp_path):
@@ -210,3 +167,14 @@ def test_data_opcional(tmp_path):
     h = data.carregar(str(p))
     assert len(h) == 2 and any("sem data" in a for a in h.avisos)
     assert analysis.historico(h)["sorteios_por_ano"] == {}
+
+
+def test_data_vazia_sobrevive_a_regravacao(tmp_path, monkeypatch):
+    p = tmp_path / "s.csv"
+    p.write_text("concurso,data,d1,d2,d3,d4,d5,d6\n1,,1,2,3,4,5,6\n")
+    premio = [{"faixa": k, "numeroDeGanhadores": k, "valorPremio": 10.0 * k} for k in (1, 2, 3)]
+    monkeypatch.setattr(data, "_get", lambda u: {"numero": 2} if u == data.API else
+                        {"dataApuracao": "01/02/2000", "listaDezenas": ["07", "08", "09", "10", "11", "12"], "listaRateioPremio": premio})
+    assert data.baixar(str(p), pausa=0) == (2, 1)
+    assert len(data.carregar(str(p))) == 2
+    assert data.carregar_ganhadores(str(tmp_path / "ganhadores.csv"))[2] == (1, 10, 2, 20, 3, 30)

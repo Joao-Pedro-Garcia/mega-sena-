@@ -53,4 +53,16 @@ O limite de 2 dezenas em comum já existia no projeto. Ele evita jogos quase igu
 - O qui-quadrado das dezenas usa o fator 59/54, porque as seis dezenas de um sorteio são distintas.
 
 ## Alterações
-(nenhuma)
+Nenhuma mudança nos critérios de classificação depois dos resultados.
+
+## Análises feitas depois dos resultados (exploratórias, não usadas na escolha)
+- **Janela de 50 concursos.** "Frequentes em 50" fez 0,637 acerto por jogo (esperado 0,600; p com Holm 0,062). Em 800 históricos
+  aleatórios, a campeã chegou a esse valor em 2,2% das vezes. Com 200 desempates diferentes, a média foi 0,594 na janela 30, 0,601 na 40,
+  0,607 na 45, 0,631 na 50, 0,622 na 55, 0,624 na 60 e 0,629 na 75. É um sinal limítrofe e sem explicação física conhecida. Não foi
+  confirmado e não entra na nota. Mesmo que fosse real, seriam 0,037 acerto a mais por jogo.
+- **Heurística da versão anterior** (pesos escolhidos à mão): correlação de 0,34 com a popularidade real no período de teste, contra
+  0,80 do modelo medido. Ela tratava 30 e 31 como dezenas populares; nos dados, estão entre as menos apostadas.
+- **Megas da Virada** (fora do ajuste, 8 concursos): correlação de postos de 0,95 entre a popularidade prevista e a real. São poucos casos.
+- **Extrapolação.** Os finalistas são mais impopulares que qualquer sorteio usado no ajuste. O prêmio relativo estimado para eles é
+  extrapolação.
+- **Limitação do modelo.** Ele soma efeitos de dezenas. Não enxerga desenhos no volante nem apostas famosas de seis dezenas exatas.

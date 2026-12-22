@@ -1,7 +1,19 @@
-"""Cache em disco por hash dos dados: cada cálculo roda uma vez por versão do histórico."""
+"""Cache em disco por hash dos dados E do código: cada cálculo roda uma vez por versão do histórico e do motor."""
 import functools, hashlib, json, os, pickle
 
 DIR = os.environ.get("MSQ_CACHE", os.path.join(os.getcwd(), ".msq_cache"))
+
+
+@functools.lru_cache(maxsize=1)
+def versao_codigo():
+    """Hash de todos os módulos do motor (sem isso, uma correção no código continuaria devolvendo o resultado antigo)."""
+    h, d = hashlib.sha256(), os.path.dirname(os.path.abspath(__file__))
+    for n in sorted(x for x in os.listdir(d) if x.endswith(".py")):
+        with open(os.path.join(d, n), "rb") as f: h.update(n.encode() + b"\0" + f.read())
+    cli = os.path.join(os.path.dirname(d), "scripts", "msq.py")
+    if os.path.exists(cli):
+        with open(cli, "rb") as f: h.update(f.read())
+    return h.hexdigest()[:16]
 
 
 def em_cache(nome):
@@ -10,7 +22,7 @@ def em_cache(nome):
         def wrap(hist, *a, **kw):
             if os.environ.get("MSQ_SEM_CACHE"):
                 return fn(hist, *a, **kw)
-            chave = hashlib.sha256(json.dumps([nome, hist.fonte_hash, a, sorted(kw.items())], default=str).encode()).hexdigest()[:20]
+            chave = hashlib.sha256(json.dumps([nome, versao_codigo(), hist.fonte_hash, a, sorted(kw.items())], default=str).encode()).hexdigest()[:20]
             p = os.path.join(DIR, f"{nome}-{chave}.pkl")
             if os.path.exists(p):
                 with open(p, "rb") as f:

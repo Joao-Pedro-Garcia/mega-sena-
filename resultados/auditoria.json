@@ -1,0 +1,95 @@
+{
+ "aprovada": true,
+ "evidencias": [
+  {
+   "item": "total = C(60,6) por fatorial",
+   "ok": true,
+   "detalhe": "50063860"
+  },
+  {
+   "item": "total na 2ª enumeração (lexicográfica)",
+   "ok": true,
+   "detalhe": "50063860"
+  },
+  {
+   "item": "sem lacunas nem repetições: índices distintos marcados",
+   "ok": true,
+   "detalhe": "50063860"
+  },
+  {
+   "item": "mesmo conjunto de jogos (soma e XOR de hash)",
+   "ok": true,
+   "detalhe": "4ab37715e11e3670/785f38cc07b99550"
+  },
+  {
+   "item": "cada nota igual nas duas implementações (soma de hash x nota)",
+   "ok": true,
+   "detalhe": "de9a8fffa71e2ef7"
+  },
+  {
+   "item": "mesma soma de notas",
+   "ok": true,
+   "detalhe": "0"
+  },
+  {
+   "item": "soma de notas por fórmula fechada",
+   "ok": true,
+   "detalhe": "0"
+  },
+  {
+   "item": "distribuição de soma: motor = 2ª enumeração = fórmula",
+   "ok": true,
+   "detalhe": ""
+  },
+  {
+   "item": "distribuição de amplitude: motor = 2ª enumeração = fórmula",
+   "ok": true,
+   "detalhe": ""
+  },
+  {
+   "item": "distribuição de pares: motor = 2ª enumeração = fórmula",
+   "ok": true,
+   "detalhe": ""
+  },
+  {
+   "item": "distribuição de baixos: motor = 2ª enumeração = fórmula",
+   "ok": true,
+   "detalhe": ""
+  },
+  {
+   "item": "distribuição de decadas: motor = 2ª enumeração = fórmula",
+   "ok": true,
+   "detalhe": ""
+  },
+  {
+   "item": "distribuição de consecutivos: motor = 2ª enumeração = fórmula",
+   "ok": true,
+   "detalhe": ""
+  },
+  {
+   "item": "distribuição de maior: motor = 2ª enumeração = fórmula",
+   "ok": true,
+   "detalhe": ""
+  },
+  {
+   "item": "limites",
+   "ok": true,
+   "detalhe": ""
+  },
+  {
+   "item": "6 lotes de 1500 jogos em Python puro (ordem, limites e notas)",
+   "ok": true,
+   "detalhe": "[0, 50062360, 42645723, 8957899, 1322524, 32035563]"
+  },
+  {
+   "item": "cada finalista é o mínimo também na 2ª enumeração",
+   "ok": true,
+   "detalhe": ""
+  },
+  {
+   "item": "notas dos finalistas em Python puro",
+   "ok": true,
+   "detalhe": ""
+  }
+ ]
+}

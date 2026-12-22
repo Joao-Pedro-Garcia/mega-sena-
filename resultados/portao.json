@@ -1,0 +1,14 @@
+{
+ "aprovado": true,
+ "itens": {
+  "cobertura integral das 50.063.860 combinações": true,
+  "auditoria independente aprovada": true,
+  "testes automatizados aprovados (código atual)": true,
+  "backtest com divisão temporal e referência aleatória": true,
+  "benchmark realizado": true,
+  "integridade da base (sem avisos)": true,
+  "modelo de popularidade aprovado fora da amostra": true,
+  "cinco jogos distintos, válidos e reproduzíveis": true,
+  "sem vazamento de dados futuros": true
+ }
+}

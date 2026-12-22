@@ -5,20 +5,22 @@ description: "Procura padrões no histórico da Mega-Sena (autocorrelação da s
 
 # Pattern Detector (MEGA SENA QUANT PRO)
 
-Calcula 5 estatísticas do histórico e compara cada uma com 1.000 históricos simulados do mesmo tamanho, com sorteios uniformes:
-autocorrelação da soma (lag 1), dezenas repetidas do sorteio anterior, runs de paridade da soma, consecutivas por sorteio e qui-quadrado das frequências.
+Calcula 5 estatísticas do histórico e compara cada uma com 4.000 históricos simulados do mesmo tamanho: autocorrelação da soma (lag 1), dezenas repetidas do sorteio anterior, runs de paridade da soma, consecutivas por sorteio e qui-quadrado das frequências. O p-valor é bilateral, `(b+1)/(m+1)`, e o ⚠️ só aparece se passar em Bonferroni (0,05/5).
 
-Mostra o p-valor bilateral e marca ⚠️ só se passar na correção de Bonferroni (0,05/5). Se nada for significativo, diga claramente: não há padrão explorável. Se algo for, primeiro desconfie dos dados (`data-validator`). Mesmo um desvio real e pequeno não vira vantagem prática.
+`temporal` responde à pergunta que importa quando há desvio: ele **persiste**? Compara as duas metades e três épocas do histórico. Se as dezenas mais sorteadas de uma metade não continuam na outra, o desvio não serve para prever.
+
+Se algo for significativo, primeiro desconfie dos dados (`data-validator`), depois veja `temporal` e o backtest. Qui-quadrado e entropia medem quase a mesma coisa: não conte os dois como provas separadas.
 
 ## Como rodar
 ```bash
 M=$(ls -d .claude/skills/mega-sena ~/.claude/skills/mega-sena 2>/dev/null | head -1)
 python3 "$M/scripts/msq.py" padroes
+python3 "$M/scripts/msq.py" temporal
 ```
 
 ## Regras que valem sempre
 - Rode o motor em Python; não calcule à mão nem cole tabelas grandes na conversa. A saída padrão já é um resumo curto. Use `--json` só quando precisar do detalhe, e leia só a parte necessária.
-- Os resultados ficam em cache (`.msq_cache/`), separados por versão do histórico. Rodar de novo não recalcula nada.
+- Os resultados ficam em cache (`.msq_cache/`), separados por versão do histórico e do código. Rodar de novo não recalcula nada.
 - Os dados ficam em `dados/megasena.csv` (concurso,data,d1..d6), a partir da pasta do projeto. Outro arquivo: `--dados caminho.csv` ou a variável `MSQ_DADOS`. Se não existir, rode `msq.py baixar` (API oficial da Caixa). Nunca invente resultados.
 - Os sorteios são independentes e uniformes: toda combinação tem chance 1 em 50.063.860. Não diga que um número "está quente", "vai sair" ou que um método aumenta a chance. Apresente os números como descrição do passado e repita o aviso que o motor imprime.
 - Se o comando acusar dados inválidos, pare e use `data-validator`.

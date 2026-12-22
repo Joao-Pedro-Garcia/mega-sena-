@@ -1,0 +1,77 @@
+{
+ "motor": "numba",
+ "nucleos": 4,
+ "python": "3.13.18",
+ "ram_livre_mb": 15604.203125,
+ "medicoes": [
+  {
+   "threads": 1,
+   "lote": 250000,
+   "segundos": 0.8664,
+   "milhoes_por_s": 23.5,
+   "pico_ram_mb": 162
+  },
+  {
+   "threads": 1,
+   "lote": 1000000,
+   "segundos": 0.8461,
+   "milhoes_por_s": 24.06,
+   "pico_ram_mb": 162
+  },
+  {
+   "threads": 1,
+   "lote": 2000000,
+   "segundos": 0.8968,
+   "milhoes_por_s": 22.7,
+   "pico_ram_mb": 162
+  },
+  {
+   "threads": 1,
+   "lote": 5000000,
+   "segundos": 0.8781,
+   "milhoes_por_s": 23.18,
+   "pico_ram_mb": 162
+  },
+  {
+   "threads": 3,
+   "lote": 250000,
+   "segundos": 0.359,
+   "milhoes_por_s": 56.7,
+   "pico_ram_mb": 163
+  },
+  {
+   "threads": 3,
+   "lote": 1000000,
+   "segundos": 0.3136,
+   "milhoes_por_s": 64.93,
+   "pico_ram_mb": 163
+  },
+  {
+   "threads": 3,
+   "lote": 2000000,
+   "segundos": 0.3949,
+   "milhoes_por_s": 51.56,
+   "pico_ram_mb": 163
+  },
+  {
+   "threads": 3,
+   "lote": 5000000,
+   "segundos": 0.4163,
+   "milhoes_por_s": 48.91,
+   "pico_ram_mb": 163
+  }
+ ],
+ "ganho_paralelo": 2.7,
+ "escolhida": {
+  "threads": 3,
+  "tam_lote": 1000000
+ },
+ "estimativa_universo_s": 0.8,
+ "chave": [
+  4,
+  "x86_64",
+  "3.13.18",
+  true,
+  "27b3d42c820a9f7dcf6d71429b8a571ef92f616558f8b0b17175c45e03e2a904"
+ ]
+}
