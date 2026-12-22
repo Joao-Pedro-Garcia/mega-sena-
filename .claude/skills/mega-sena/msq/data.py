@@ -37,7 +37,8 @@ def validar_linhas(linhas, hoje=None):
     for i, l in enumerate(linhas, start=2):
         try:
             c = int(l["concurso"])
-            d = dt.date.fromisoformat(str(l["data"]).strip())
+            txt = str(l.get("data") or "").strip()
+            d = dt.date.fromisoformat(txt) if txt else None   # data opcional (fontes sem data)
             ns = [int(l[f"d{j}"]) for j in range(1, 7)]
         except (KeyError, ValueError, TypeError) as e:
             erros.append(f"linha {i}: campo ausente ou inválido ({e})"); continue
@@ -46,9 +47,9 @@ def validar_linhas(linhas, hoje=None):
         vistos[c] = i
         if any(n < 1 or n > 60 for n in ns): erros.append(f"linha {i}: dezena fora de 1..60 {ns}")
         if len(set(ns)) != 6: erros.append(f"linha {i}: dezenas repetidas {ns}")
-        if d > hoje: erros.append(f"linha {i}: data {d} no futuro")
+        if d is not None and d > hoje: erros.append(f"linha {i}: data {d} no futuro")
         if ant and c < ant[0]: erros.append(f"linha {i}: concurso {c} fora de ordem")
-        if ant and c > ant[0] and d < ant[1]: erros.append(f"linha {i}: data {d} anterior à do concurso {ant[0]}")
+        if ant and d is not None and ant[1] is not None and c > ant[0] and d < ant[1]: erros.append(f"linha {i}: data {d} anterior à do concurso {ant[0]}")
         ant = (c, d)
         conc.append(c); datas.append(d); dez.append(sorted(ns))
     if erros:
@@ -58,6 +59,9 @@ def validar_linhas(linhas, hoje=None):
     faltando = sorted(set(range(conc[0], conc[-1] + 1)) - set(conc))
     if faltando:
         avisos.append(f"{len(faltando)} concursos ausentes na sequência (ex.: {faltando[:5]})")
+    sem = sum(x is None for x in datas)
+    if sem:
+        avisos.append(f"{sem} concursos sem data (as análises usam a ordem dos concursos)")
     tup = [tuple(x) for x in dez]
     if len(set(tup)) != len(tup):
         avisos.append("há sorteios com as mesmas 6 dezenas (confira se não é linha duplicada)")
@@ -71,7 +75,7 @@ def carregar(caminho):
     if not linhas or set(CAMPOS) - set(linhas[0].keys()):
         raise DadosInvalidos(f"cabeçalho esperado: {','.join(CAMPOS)}")
     conc, datas, dez, avisos = validar_linhas(linhas)
-    h = Historico(np.array(conc), np.array(datas, dtype="datetime64[D]"),
+    h = Historico(np.array(conc), np.array([x if x is not None else "NaT" for x in datas], dtype="datetime64[D]"),
                   np.array(dez, dtype=np.int16), hashlib.sha256(bruto.encode()).hexdigest()[:16], avisos)
     h.dezenas.setflags(write=False)
     return h

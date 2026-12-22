@@ -201,3 +201,12 @@ def test_importa_csv_ponto_e_virgula_e_rejeita_ruim(tmp_path):
     p.write_text("Concurso;Data;Bola1;Bola2;Bola3;Bola4;Bola5;Bola6\n1;11/03/1996;1;2;3;4;5;70\n")
     with pytest.raises(data.DadosInvalidos, match="fora de 1..60"):
         data.importar_planilha(str(p), str(tmp_path / "o.csv"))
+
+
+def test_data_opcional(tmp_path):
+    from msq import data, analysis
+    p = tmp_path / "s.csv"
+    p.write_text("concurso,data,d1,d2,d3,d4,d5,d6\n1,,1,2,3,4,5,6\n2,,7,8,9,10,11,12\n")
+    h = data.carregar(str(p))
+    assert len(h) == 2 and any("sem data" in a for a in h.avisos)
+    assert analysis.historico(h)["sorteios_por_ano"] == {}

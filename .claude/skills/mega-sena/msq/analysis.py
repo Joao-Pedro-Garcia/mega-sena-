@@ -18,7 +18,8 @@ def historico(hist):
     pares = (d % 2 == 0).sum(1)
     baixos = (d <= 30).sum(1)
     consec = (np.diff(d, axis=1) == 1).sum(1)
-    anos = hist.datas.astype("datetime64[Y]").astype(int) + 1970
+    ok = ~np.isnat(hist.datas)
+    anos = hist.datas[ok].astype("datetime64[Y]").astype(int) + 1970
     return {
         "sorteios": len(hist), "primeiro": (int(hist.concursos[0]), str(hist.datas[0])),
         "ultimo": (int(hist.concursos[-1]), str(hist.datas[-1])),
