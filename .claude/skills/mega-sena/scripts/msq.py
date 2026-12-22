@@ -41,7 +41,8 @@ def main(argv=None):
     ap.add_argument("--janela", type=int, default=None)
     ap.add_argument("--jogos", default=None, help='jogos para montecarlo: "1 2 3 4 5 6; 7 8 9 10 11 12"')
     ap.add_argument("--n", type=int, default=None, help="sorteios simulados no montecarlo")
-    ap.add_argument("--k", type=int, default=5, help="jogos na carteira/ranking")
+    ap.add_argument("--k", type=int, default=6, help="jogos na carteira/ranking")
+    ap.add_argument("--comuns", type=int, default=0, help="máximo de dezenas em comum entre dois jogos")
     ap.add_argument("--inicio", type=int, default=100)
     ap.add_argument("--passo", type=int, default=1)
     a = ap.parse_args(argv)
@@ -57,7 +58,9 @@ def main(argv=None):
         ult, novos = data.baixar(a.dados)
         print(f"OK: {a.dados} atualizado até o concurso {ult} ({novos} novos)."); return
     if a.comando == "atualizar":
-        h, novos, g, falhas = data.atualizar(a.dados)
+        try: h, novos, g, falhas = data.atualizar(a.dados)
+        except data.DadosInvalidos as e: sys.exit(f"Atualização recusada: {e}")
+        except OSError as e: sys.exit(f"Sem acesso à fonte ({e}). O histórico salvo não foi alterado.")
         print(f"OK: até o concurso {h.concursos[-1]} ({novos} novos; ganhadores de {g} concursos baixados)")
         if falhas: print(f"- aviso: sem ganhadores em {len(falhas)} concursos (ex.: {falhas[0]})")
         return
@@ -87,17 +90,17 @@ def main(argv=None):
         r = S.monte_carlo(jogos, a.n or 1_000_000)
     elif cmd == "otimizar":
         m = modelo(h, a.dados)
-        fin, ps = E.finalistas(m, cache.DIR, a.k, **B.configuracao(m, cache.DIR)["escolhida"])
+        fin, ps = E.finalistas(m, cache.DIR, a.k, max_comuns=a.comuns, **B.configuracao(m, cache.DIR)["escolhida"])
         r = {"avaliadas": ps[0]["avaliadas"], "carteira": fin, "diversidade": C.diversidade([f["dezenas"] for f in fin])}
     elif cmd == "modelo": r = modelo(h, a.dados)
     elif cmd == "benchmark": r = B.configuracao(modelo(h, a.dados), cache.DIR)
     elif cmd == "backtest": r = backtest_completo(h, a)
     elif cmd in ("ranking", "final-ranking"):
-        r = R.final_ranking(h, modelo(h, a.dados), cache.DIR, jogos=a.k, log=lambda s: print("  " + s, file=sys.stderr))
+        r = R.final_ranking(h, modelo(h, a.dados), cache.DIR, jogos=a.k, max_comuns=a.comuns, log=lambda s: print("  " + s, file=sys.stderr))
         R.registrar(RES, r, {}, time.time() - t0)
     elif cmd == "tudo":
         m = modelo(h, a.dados)
-        rk = R.final_ranking(h, m, cache.DIR, jogos=a.k, log=lambda s: print("  " + s, file=sys.stderr))
+        rk = R.final_ranking(h, m, cache.DIR, jogos=a.k, max_comuns=a.comuns, log=lambda s: print("  " + s, file=sys.stderr))
         pares = dict(A.pares_trincas(h)); pares.pop("matriz_pares")
         bt = backtest_completo(h, a)
         g = R.portao(h, rk, m, bt, S.sem_vazamento(h), R.ler_testes(RES), R.reproduz(m, rk))

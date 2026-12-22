@@ -4,7 +4,7 @@ Análise estatística da Mega-Sena em Python (NumPy). Tem 12 skills em `.claude/
 
 ## Rodar
 ```bash
-./rodar.sh                    # testa, analisa, avalia todas as combinações, audita e mostra 5 jogos
+./rodar.sh                    # testa, analisa, avalia todas as combinações, audita e mostra 6 jogos
 ./rodar.sh atualizar          # atualiza o histórico antes
 ./rodar.sh Mega-Sena.xlsx     # importa a planilha oficial da Caixa antes
 ```

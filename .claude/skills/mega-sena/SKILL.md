@@ -28,7 +28,7 @@ Tudo de uma vez: `msq.py tudo`.
 ```bash
 M=$(ls -d .claude/skills/mega-sena ~/.claude/skills/mega-sena 2>/dev/null | head -1)
 python3 "$M/scripts/msq.py" validar          # sempre primeiro
-python3 "$M/scripts/msq.py" ranking          # cinco jogos, universo completo
+python3 "$M/scripts/msq.py" ranking          # seis jogos, universo completo
 python3 -m pytest -q "$M/tests"              # testes automáticos do motor
 ```
 

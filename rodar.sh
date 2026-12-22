@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # MEGA SENA QUANT PRO: um comando só.
-#   ./rodar.sh                  -> testa, analisa, avalia as 50.063.860 combinações, audita e mostra os 5 jogos
+#   ./rodar.sh                  -> testa, analisa, avalia as 50.063.860 combinações, audita e mostra os 6 jogos
 #   ./rodar.sh Mega-Sena.xlsx   -> importa antes a planilha oficial da Caixa
 #   ./rodar.sh atualizar        -> atualiza antes o histórico pelo dataset aberto
 # Se for interrompido, rode de novo: ele retoma do último lote salvo.

@@ -8,14 +8,14 @@ description: "Monta carteiras de jogos da Mega-Sena avaliando todas as 50.063.86
 Avalia **todas** as 50.063.860 combinações, sem amostragem, em lotes com checkpoint (`msq/enumeracao.py`). Com Numba, cada passagem leva cerca de 1 s; sem Numba, usa NumPy e dá o mesmo resultado em mais tempo.
 
 **Nota (menor = menos popular):** soma de um peso por dezena, em inteiros. Os pesos não são escolhidos à mão: vêm de `msq/popularidade.py`, que mede quanto cada dezena reduz o prêmio por ganhador da quadra em concursos reais, com treino, validação e teste em ordem cronológica. Soma, paridade e "equilíbrio" não entram na nota.
-**Carteira:** o jogo 1 é o de menor nota no universo; cada jogo seguinte é o de menor nota com no máximo 2 dezenas em comum com os já escolhidos. Empates são resolvidos por hash determinístico, sem favorecer números baixos. Os critérios estão em `docs/CRITERIOS.md`.
+**Carteira:** o jogo 1 é o de menor nota no universo; cada jogo seguinte é o de menor nota sem nenhuma dezena em comum com os já escolhidos (`--comuns N` afrouxa a regra). Empates são resolvidos por hash determinístico, sem favorecer números baixos. Os critérios estão em `docs/CRITERIOS.md`.
 
 Explique ao usuário: isso não aumenta a chance de ganhar. Pode reduzir a divisão do prêmio, se ganhar. Quando a saída marcar "extrapolação", diga que a estimativa de prêmio está fora da faixa já observada.
 
 ## Como rodar
 ```bash
 M=$(ls -d .claude/skills/mega-sena ~/.claude/skills/mega-sena 2>/dev/null | head -1)
-python3 "$M/scripts/msq.py" otimizar [--k 5]
+python3 "$M/scripts/msq.py" otimizar [--k 6] [--comuns 0]
 ```
 
 ## Regras que valem sempre

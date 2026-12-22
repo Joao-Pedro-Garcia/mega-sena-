@@ -98,6 +98,22 @@ def test_cinco_finalistas_reproduziveis_e_portao(com_ganhadores, tmp_path):
     assert json.loads((tmp_path / "res" / "execucoes.jsonl").read_text())["combinacoes"] == 50_063_860
 
 
+def test_seis_jogos_sem_dezena_repetida(com_ganhadores, tmp_path):
+    h, g = com_ganhadores
+    r = R.final_ranking(h, P.treinar(h, g), str(tmp_path), jogos=6, max_comuns=0, config={"threads": 2, "tam_lote": 5_000_000})
+    js = [j["dezenas"] for j in r["resultado"]["jogos"]]
+    assert len(js) == 6 and len({x for j in js for x in j}) == 36 and r["auditoria"]["aprovada"]
+
+
+def test_atualizar_falha_com_mensagem_simples(com_ganhadores, tmp_path, monkeypatch):
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("cli2", os.path.join(os.path.dirname(__file__), "..", "scripts", "msq.py"))
+    cli = importlib.util.module_from_spec(spec); spec.loader.exec_module(cli)
+    def cai(*a): raise OSError("sem rede")
+    monkeypatch.setattr(cli.data, "atualizar", cai)
+    with pytest.raises(SystemExit, match="não foi alterado"): cli.main(["atualizar", "--dados", str(tmp_path / "megasena.csv")])
+
+
 def test_cli(com_ganhadores, tmp_path, capsys, monkeypatch):
     import importlib.util, msq.cache
     spec = importlib.util.spec_from_file_location("cli", os.path.join(os.path.dirname(__file__), "..", "scripts", "msq.py"))

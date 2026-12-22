@@ -24,12 +24,12 @@ def obter_modelo(hist, ganhadores, caminho):
     return P.salvar(P.treinar(hist, ganhadores), caminho, h)
 
 
-def final_ranking(hist, modelo, dir_ck, jogos=5, config=None, auditar=True, log=None):
+def final_ranking(hist, modelo, dir_ck, jogos=5, config=None, auditar=True, log=None, max_comuns=E.MAX_COMUNS):
     """Avalia as 50.063.860 combinações e devolve os finalistas. Falha se a auditoria independente não aprovar."""
     bench = None
     if config is None:
         bench = benchmark.configuracao(modelo, dir_ck); config = bench["escolhida"]
-    fin, passes = E.finalistas(modelo, dir_ck, jogos, log, **config)
+    fin, passes = E.finalistas(modelo, dir_ck, jogos, log, max_comuns=max_comuns, **config)
     media = passes[0]["soma_nota"] / passes[0]["avaliadas"]
     passados = {tuple(x) for x in hist.dezenas.tolist()}
     for f in fin:
@@ -37,7 +37,7 @@ def final_ranking(hist, modelo, dir_ck, jogos=5, config=None, auditar=True, log=
         f.update({k: int(c[k][0]) for k in ("soma", "amplitude", "pares", "baixos", "decadas")},
                  premio_quadra_vs_medio=round(float(np.exp((media - f["nota"]) / P.ESCALA)), 3), ja_sorteado=tuple(f["dezenas"]) in passados,
                  extrapolado=f["nota"] < modelo.get("relatorio", {}).get("faixa_observada", [f["nota"]])[0])
-    aud = auditoria.auditar(modelo, passes[0], fin, threads=config["threads"]) if auditar else None
+    aud = auditoria.auditar(modelo, passes[0], fin, max_comuns, threads=config["threads"]) if auditar else None
     if aud and not aud["aprovada"]:
         raise E.FalhaEnumeracao("auditoria reprovada: " + "; ".join(e["item"] for e in aud["evidencias"] if not e["ok"]))
     p = prob_acertos()
@@ -46,7 +46,7 @@ def final_ranking(hist, modelo, dir_ck, jogos=5, config=None, auditar=True, log=
            "avaliacoes_somadas": sum(x["avaliadas"] for x in passes), "soma_hash": f"{passes[0]['soma_hash']:016x}",
            "xor_hash": f"{passes[0]['xor_hash']:016x}", "soma_nota": passes[0]["soma_nota"], "soma_ligada": f"{passes[0]['soma_ligada']:016x}", "modelo": modelo["nome"], "modelo_hash": P.hash_pesos(modelo),
            "base": {"concursos": len(hist), "ultimo": int(hist.concursos[-1]), "data": str(hist.datas[-1]), "hash": hist.fonte_hash},
-           "criterio": {"max_em_comum": E.MAX_COMUNS, "semente_desempate": E.SEMENTE_DESEMPATE}, "jogos": fin,
+           "criterio": {"max_em_comum": max_comuns, "semente_desempate": E.SEMENTE_DESEMPATE}, "jogos": fin,
            "diversidade": diversidade([f["dezenas"] for f in fin]),
            "chance_sena_por_jogo": f"1 em {TOTAL:,}".replace(",", "."), "chance_quadra_ou_mais_por_jogo": p[4] + p[5] + p[6], "aviso": AVISO}
     return {"resultado": res, "hash_resultado": _hash(res), "auditoria": aud, "config": config, "benchmark": bench,
@@ -57,7 +57,8 @@ def final_ranking(hist, modelo, dir_ck, jogos=5, config=None, auditar=True, log=
 def reproduz(modelo, r):
     """Refaz a escolha do zero (sem checkpoint, com outro tamanho de lote e 1 thread) e compara."""
     with tempfile.TemporaryDirectory() as d:
-        fin, passes = E.finalistas(modelo, d, len(r["resultado"]["jogos"]), tam_lote=3_333_333, threads=1)
+        fin, passes = E.finalistas(modelo, d, len(r["resultado"]["jogos"]), tam_lote=3_333_333, threads=1,
+                                    max_comuns=r["resultado"]["criterio"]["max_em_comum"])
     return ([f["dezenas"] for f in fin] == [j["dezenas"] for j in r["resultado"]["jogos"]]
             and f"{passes[0]['soma_hash']:016x}" == r["resultado"]["soma_hash"] and passes[0]["soma_nota"] == r["resultado"]["soma_nota"])
 
@@ -88,7 +89,7 @@ def portao(hist, r, modelo, bt, vazamento_ok, testes, reproduzivel):
         "benchmark realizado": bool(r["benchmark"] and r["benchmark"]["medicoes"]),
         "integridade da base (sem avisos)": not hist.avisos,
         "modelo de popularidade aprovado fora da amostra": bool(modelo["relatorio"]["aprovado"]),
-        "cinco jogos distintos, válidos e reproduzíveis": reproduzivel and len(set(jogos)) == 5 and all(len(set(j)) == 6 and 1 <= min(j) and max(j) <= 60 and list(j) == sorted(j) for j in jogos),
+        "jogos distintos, válidos, dentro da regra de sobreposição e reproduzíveis": reproduzivel and len(set(jogos)) == len(jogos) and r["resultado"]["diversidade"]["max_em_comum"] <= r["resultado"]["criterio"]["max_em_comum"] and all(len(set(j)) == 6 and 1 <= min(j) and max(j) <= 60 and list(j) == sorted(j) for j in jogos),
         "sem vazamento de dados futuros": vazamento_ok}
     return {"aprovado": all(itens.values()), "itens": itens}
 

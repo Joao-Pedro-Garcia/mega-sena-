@@ -53,7 +53,8 @@ O limite de 2 dezenas em comum já existia no projeto. Ele evita jogos quase igu
 - O qui-quadrado das dezenas usa o fator 59/54, porque as seis dezenas de um sorteio são distintas.
 
 ## Alterações
-Nenhuma mudança nos critérios de classificação depois dos resultados.
+- **22/12/2026, a pedido do usuário e depois dos resultados:** de 5 para 6 jogos, e de até 2 para **nenhuma** dezena em comum entre eles.
+  A nota, os pesos e o desempate não mudaram.
 
 ## Análises feitas depois dos resultados (exploratórias, não usadas na escolha)
 - **Janela de 50 concursos.** "Frequentes em 50" fez 0,637 acerto por jogo (esperado 0,600; p com Holm 0,062). Em 800 históricos

@@ -1,24 +1,24 @@
 ---
 name: final-ranking
-description: "Ranking final do MEGA SENA QUANT PRO: avalia todas as 50.063.860 combinações, com auditoria independente, e entrega cinco jogos (menos populares e diversificados), com o resumo das análises e as chances reais. Use em /final-ranking, quando pedirem os jogos finais, a recomendação ou o resultado completo."
+description: "Ranking final do MEGA SENA QUANT PRO: avalia todas as 50.063.860 combinações, com auditoria independente, e entrega seis jogos (menos populares e sem dezenas repetidas entre si), com o resumo das análises e as chances reais. Use em /final-ranking, quando pedirem os jogos finais, a recomendação ou o resultado completo."
 ---
 
 # Final Ranking (MEGA SENA QUANT PRO)
 
 Junta tudo, reaproveitando o cache:
 1. Valida os dados e mede (ou reutiliza) o benchmark para escolher threads e tamanho do lote. Não começa se faltar memória ou disco.
-2. Avalia as 50.063.860 combinações em cada uma das 5 passagens, com checkpoint por lote. Se for interrompido, rode de novo: ele retoma.
+2. Avalia as 50.063.860 combinações em cada passagem (uma por jogo), com checkpoint por lote. Se for interrompido, rode de novo: ele retoma.
 3. Audita com uma segunda implementação independente (`msq/auditoria.py`). Se algo divergir, não há resultado.
 4. Grava `resultados/resultado.json` e acrescenta uma linha a `resultados/execucoes.jsonl` (versão do código e dos dados, sementes, tempos, hashes e status dos testes).
 
 `msq.py tudo` roda também as análises, o backtest e o **portão de qualidade**. Só diga que está aprovado se o portão imprimir APROVADO.
 
-Apresente os cinco jogos e, em linguagem simples: o critério (menos populares, com base em prêmios reais), as chances reais (sena 1 em 50.063.860 por jogo), as extrapolações marcadas e o aviso de que o ranking não aumenta a chance de acertar.
+Apresente os jogos e, em linguagem simples: o critério (menos populares, com base em prêmios reais), as chances reais (sena 1 em 50.063.860 por jogo), as extrapolações marcadas e o aviso de que o ranking não aumenta a chance de acertar.
 
 ## Como rodar
 ```bash
 M=$(ls -d .claude/skills/mega-sena ~/.claude/skills/mega-sena 2>/dev/null | head -1)
-python3 "$M/scripts/msq.py" ranking [--k 5]
+python3 "$M/scripts/msq.py" ranking [--k 6] [--comuns 0]
 ```
 
 ## Regras que valem sempre

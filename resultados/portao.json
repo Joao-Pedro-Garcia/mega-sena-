@@ -8,7 +8,7 @@
   "benchmark realizado": true,
   "integridade da base (sem avisos)": true,
   "modelo de popularidade aprovado fora da amostra": true,
-  "cinco jogos distintos, válidos e reproduzíveis": true,
+  "jogos distintos, válidos, dentro da regra de sobreposição e reproduzíveis": true,
   "sem vazamento de dados futuros": true
  }
 }

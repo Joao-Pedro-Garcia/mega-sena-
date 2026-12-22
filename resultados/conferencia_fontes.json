@@ -1,0 +1,30 @@
+{
+ "concursos_no_projeto": 3099,
+ "fontes": {
+  "valorfinal.com.br": {
+   "concursos_comparados": 3099,
+   "dezenas_divergentes": [],
+   "datas_divergentes": [],
+   "ausentes_na_fonte": 0
+  },
+  "resultadomega.com.br": {
+   "concursos_comparados": 3099,
+   "dezenas_divergentes": [],
+   "datas_divergentes": [],
+   "ausentes_na_fonte": 0
+  },
+  "resultadosdeloteria.com.br": {
+   "concursos_comparados": 3099,
+   "dezenas_divergentes": [],
+   "datas_divergentes": [],
+   "ausentes_na_fonte": 0
+  },
+  "github guilhermeasn/loteria.json (sem datas)": {
+   "concursos_comparados": 2797,
+   "dezenas_divergentes": [],
+   "datas_divergentes": [],
+   "ausentes_na_fonte": 302
+  }
+ },
+ "caixa": "API e planilha oficial recusaram o acesso (HTTP 403) em 3 tentativas; não conferido diretamente"
+}
