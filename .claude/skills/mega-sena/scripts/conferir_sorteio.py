@@ -36,7 +36,7 @@ def main(a):
     s = next(iter(fontes.values()))
     if len(s) != 6 or len(set(s)) != 6 or not (1 <= s[0] and s[-1] <= 60): print("resultado inválido:", s); return 4
     ler = lambda f, k="jogos": json.load(open(os.path.join("resultados", f), encoding="utf-8"))[k]
-    listas = {"50 jogos": ler("cinquenta_jogos.json"), "6 jogos menos apostados": [j["dezenas"] for j in ler("selecao_final.json")]}
+    listas = {"50 jogos antigos (07 08 09...)": ler("cinquenta_jogos.json"), "6 jogos menos apostados": [j["dezenas"] for j in ler("selecao_final.json")]}
     if os.path.exists("resultados/top6.json"): listas = {"TOP 6 (otimizado em conjunto)": [j["dezenas"] for j in ler("top6.json")], **listas}
     if os.path.exists("resultados/top6_acerto.json"): listas = {"6 JOGOS SÓ PARA ACERTAR (lista final)": ler("top6_acerto.json"), **listas}
     fora = {3, 7, 12, 15, 21, 22, 26, 31, 48, 55}  # a lista de 50 números era todos menos estes
@@ -46,6 +46,14 @@ def main(a):
         print(f"\n{nome}: senas {c[6]}, quinas {c[5]}, quadras {c[4]}, ternos {c[3]} (terno não paga), 2 acertos {c[2]}, 1 acerto {c[1]}, nenhum {c[0]}")
         for x, i, j in sorted(ac, key=lambda t: (-t[0], t[1])):
             if x >= 3 or x == max(ac)[0]: print(f"  jogo {i}: {' '.join(f'{v:02d}' for v in j)} -> {x} acertos ({' '.join(f'{v:02d}' for v in j if v in s)})")
+    if os.path.exists("resultados/cinquenta_acerto.json"):  # ranking completo, do que mais acertou ao que menos acertou
+        rk = sorted(((len(set(j) & set(s)), i, j) for i, j in enumerate(ler("cinquenta_acerto.json"), 1)), key=lambda t: (-t[0], t[1])); c = [sum(x == k for x, _, _ in rk) for k in range(7)]
+        L = [f"# Ranking dos 50 jogos no concurso {n}", "", f"Sorteados: **{' '.join(f'{x:02d}' for x in s)}** ({', '.join(fontes)})", "", f"Senas {c[6]}, quinas {c[5]}, quadras {c[4]}, ternos {c[3]}, 2 acertos {c[2]}, 1 acerto {c[1]}, nenhum {c[0]}", "",
+             "| Posição | Jogo | Dezenas | Acertos | Números acertados |", "|---|---|---|---|---|"]
+        L += [f"| {p}º | {i} | {' '.join(f'{v:02d}' for v in j)} | {x} | {' '.join(f'{v:02d}' for v in j if v in s) or '-'} |" for p, (x, i, j) in enumerate(rk, 1)]
+        print("\n" + "\n".join(L))
+        if not manual:
+            with open(f"resultados/ranking_{n}.md", "w", encoding="utf-8") as f: f.write("\n".join(L) + "\n")
     print(f"\nlista de 50 números: {6 - len(fora & set(s))} dos 6 sorteados estavam nela")
     return 0
 
