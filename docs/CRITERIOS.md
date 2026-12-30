@@ -65,6 +65,17 @@ O limite de 2 dezenas em comum já existia no projeto. Ele evita jogos quase igu
   3. Seis jogos, escolhidos nessa ordem, com no máximo 1 dezena em comum entre dois deles.
   Por que nessa ordem: o desempenho passado sozinho é sobreajuste (testado com os primeiros 80% dos sorteios contra os 20% finais). Usado só como
   desempate dentro do grupo validado, ele não muda a chance de ninguém e atende ao pedido. O corte de 1% é uma escolha, não uma estimativa.
+- **30/12/2026, a pedido do usuário, registrado antes de calcular o "top 6" (otimização conjunta):**
+  - **Modelo multivariado do sorteio.** Para cada concurso e dezena: frequência total e em janelas (25, 50, 100, 500), atraso, saiu no anterior,
+    afinidade de pares com o sorteio anterior, valor da dezena, paridade, até 31. Logística condicional com ridge; 60% treino, 20% validação
+    (lambda), 20% teste. Cada indicador também é testado sozinho e retirado do modelo completo. P-valores com Holm. **Só entra na escolha o
+    indicador com ganho de verossimilhança no teste significativo após Holm.** Soma, amplitude, faixas, paridade do jogo e distâncias entram só se o histórico
+    divergir da distribuição exata do universo (Holm). Os que falharem ficam como descrição.
+  - **Objetivo do conjunto**, nesta ordem: (1) maior chance exata de ao menos uma quadra; (2) maior soma do prêmio relativo previsto,
+    `exp(média - nota)`, **limitado ao maior valor já observado** (para não premiar extrapolação); (3) menor nota do pior jogo do conjunto;
+    (4) menor soma das notas. Se algum indicador do sorteio passar no teste, ele entra antes do item 2.
+  - **Configurações comparadas:** 0, 1, 2 e 3 dezenas em comum, no máximo. **Ordem de 1 a 6:** menor nota primeiro.
+  - **Teste do conjunto:** refeito com pesos anteriores ao período de teste e comparado com conjuntos aleatórios: quadra, quina e sena em separado, com Holm.
 - **Estabilidade da classificação (limite definido antes de medir):** os pesos são reestimados com cada lambda da grade, com o modelo M3,
   com cada metade dos concursos e em 40 reamostragens por blocos. A classificação é estável se cada finalista ficar entre os 10% menos
   populares do universo em pelo menos 95% dessas variações. O percentil é estimado em 200.000 jogos sorteados; só esta conferência usa amostra.
