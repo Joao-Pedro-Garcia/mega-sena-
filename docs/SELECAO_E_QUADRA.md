@@ -50,3 +50,9 @@ jogo), a busca chegou a -686.109; a cota é -688.934 (0,41%): é o melhor encont
 Sem vantagem de acerto. A amostra é pequena para detectar diferenças.
 
 **Limites:** o prêmio relativo é medido na quadra; o modelo não enxerga desenhos no volante; os jogos concentram dezenas altas.
+
+## Top 6 só para acertar (`scripts/top6_acerto.py`, 30/12/2026)
+A pedido do usuário, ignora a divisão do prêmio. Usa a frequência total, o indicador do sorteio que chegou mais perto de passar (Holm 0,066, **não
+comprovado**). A escolha foi feita depois de ver os testes. Em 520 concursos posteriores ao ajuste: 0,630 acerto por jogo contra 0,600 do acaso
+(p = 0,008, sem correção e sobre o mesmo sinal que motivou a escolha), 0 quadras contra 1,3 esperada. Se o desvio de frequência for real, cada
+jogo teria de 13% a 17% mais chance; se não for, a chance é a de qualquer outro.
