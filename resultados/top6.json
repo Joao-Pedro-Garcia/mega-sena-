@@ -1,0 +1,692 @@
+{
+ "base_sha256": "15df38d60a59c01207eb14cf1df495c40c428f5fd2e9518d59daeeeda4f8ecdc",
+ "modelo_hash": "1b75c825d9f0fec5",
+ "max_em_comum": 1,
+ "configuracoes": {
+  "0": {
+   "jogos": [
+    [
+     26,
+     40,
+     46,
+     51,
+     58,
+     59
+    ],
+    [
+     1,
+     38,
+     50,
+     52,
+     56,
+     60
+    ],
+    [
+     30,
+     39,
+     41,
+     47,
+     53,
+     54
+    ],
+    [
+     32,
+     34,
+     36,
+     48,
+     55,
+     57
+    ],
+    [
+     16,
+     20,
+     31,
+     42,
+     43,
+     45
+    ],
+    [
+     15,
+     21,
+     29,
+     35,
+     44,
+     49
+    ]
+   ],
+   "premio_relativo": 1.5724035404999999,
+   "pior_nota": -163003,
+   "soma_notas": -2633073,
+   "prob_quadra": 0.002611464637365157,
+   "sorteios_quadra": 130740,
+   "partidas_iguais": 1,
+   "dezenas_cobertas": 36,
+   "max_em_comum": 0,
+   "media_em_comum": 0.0,
+   "media_em_comum_acaso": 0.6,
+   "repetidas": {}
+  },
+  "1": {
+   "jogos": [
+    [
+     40,
+     46,
+     51,
+     55,
+     58,
+     60
+    ],
+    [
+     31,
+     41,
+     48,
+     51,
+     52,
+     54
+    ],
+    [
+     31,
+     36,
+     38,
+     40,
+     43,
+     50
+    ],
+    [
+     30,
+     46,
+     47,
+     50,
+     52,
+     53
+    ],
+    [
+     30,
+     39,
+     40,
+     41,
+     49,
+     56
+    ],
+    [
+     20,
+     41,
+     50,
+     55,
+     57,
+     59
+    ]
+   ],
+   "premio_relativo": 1.8704761048333334,
+   "pior_nota": -686109,
+   "soma_notas": -4126821,
+   "prob_quadra": 0.002611464637365157,
+   "sorteios_quadra": 130740,
+   "partidas_iguais": 1,
+   "dezenas_cobertas": 24,
+   "max_em_comum": 1,
+   "media_em_comum": 1.0,
+   "media_em_comum_acaso": 0.6,
+   "repetidas": {
+    "30": 2,
+    "31": 2,
+    "40": 3,
+    "41": 3,
+    "46": 2,
+    "50": 3,
+    "51": 2,
+    "52": 2,
+    "55": 2
+   }
+  },
+  "2": {
+   "jogos": [
+    [
+     31,
+     40,
+     43,
+     46,
+     50,
+     52
+    ],
+    [
+     40,
+     41,
+     51,
+     52,
+     54,
+     55
+    ],
+    [
+     20,
+     40,
+     41,
+     48,
+     50,
+     53
+    ],
+    [
+     31,
+     41,
+     50,
+     51,
+     58,
+     60
+    ],
+    [
+     30,
+     38,
+     39,
+     41,
+     50,
+     52
+    ],
+    [
+     30,
+     40,
+     47,
+     50,
+     51,
+     59
+    ]
+   ],
+   "premio_relativo": 1.8704761048333334,
+   "pior_nota": -792875,
+   "soma_notas": -4770647,
+   "prob_quadra": 0.0026007183625074057,
+   "sorteios_quadra": 130202,
+   "partidas_iguais": 1,
+   "dezenas_cobertas": 20,
+   "max_em_comum": 2,
+   "media_em_comum": 2.0,
+   "media_em_comum_acaso": 0.6,
+   "repetidas": {
+    "30": 2,
+    "31": 2,
+    "40": 4,
+    "41": 4,
+    "50": 5,
+    "51": 3,
+    "52": 3
+   }
+  },
+  "3": {
+   "jogos": [
+    [
+     39,
+     40,
+     41,
+     48,
+     50,
+     52
+    ],
+    [
+     20,
+     40,
+     41,
+     50,
+     51,
+     60
+    ],
+    [
+     30,
+     40,
+     41,
+     50,
+     54,
+     55
+    ],
+    [
+     30,
+     31,
+     41,
+     50,
+     51,
+     52
+    ],
+    [
+     31,
+     40,
+     41,
+     46,
+     50,
+     58
+    ],
+    [
+     40,
+     46,
+     50,
+     51,
+     52,
+     55
+    ]
+   ],
+   "premio_relativo": 1.8704761048333334,
+   "pior_nota": -858203,
+   "soma_notas": -5214461,
+   "prob_quadra": 0.002479533140273243,
+   "sorteios_quadra": 124135,
+   "partidas_iguais": 2,
+   "dezenas_cobertas": 15,
+   "max_em_comum": 3,
+   "media_em_comum": 3.0,
+   "media_em_comum_acaso": 0.6,
+   "repetidas": {
+    "30": 2,
+    "31": 2,
+    "40": 5,
+    "41": 5,
+    "46": 2,
+    "50": 6,
+    "51": 3,
+    "52": 3,
+    "55": 2
+   }
+  }
+ },
+ "corte_premio": -626193,
+ "teto_premio": 1.8704761048778857,
+ "combinacoes_no_teto": 117884,
+ "jogos": [
+  {
+   "dezenas": [
+    40,
+    46,
+    51,
+    55,
+    58,
+    60
+   ],
+   "nota": -692383,
+   "premio_relativo_limitado": 1.87,
+   "menos_populares_que_ele": 32909,
+   "percentil": 0.066,
+   "historico": [
+    1662,
+    1109,
+    298,
+    27,
+    3,
+    0,
+    0
+   ],
+   "soma": 310,
+   "amplitude": 20,
+   "pares": 4,
+   "decadas": 3
+  },
+  {
+   "dezenas": [
+    31,
+    41,
+    48,
+    51,
+    52,
+    54
+   ],
+   "nota": -687724,
+   "premio_relativo_limitado": 1.87,
+   "menos_populares_que_ele": 36244,
+   "percentil": 0.072,
+   "historico": [
+    1602,
+    1195,
+    270,
+    30,
+    2,
+    0,
+    0
+   ],
+   "soma": 277,
+   "amplitude": 23,
+   "pares": 3,
+   "decadas": 3
+  },
+  {
+   "dezenas": [
+    31,
+    36,
+    38,
+    40,
+    43,
+    50
+   ],
+   "nota": -687320,
+   "premio_relativo_limitado": 1.87,
+   "menos_populares_que_ele": 36569,
+   "percentil": 0.073,
+   "historico": [
+    1581,
+    1194,
+    305,
+    19,
+    0,
+    0,
+    0
+   ],
+   "soma": 238,
+   "amplitude": 19,
+   "pares": 4,
+   "decadas": 2
+  },
+  {
+   "dezenas": [
+    30,
+    46,
+    47,
+    50,
+    52,
+    53
+   ],
+   "nota": -687114,
+   "premio_relativo_limitado": 1.87,
+   "menos_populares_que_ele": 36729,
+   "percentil": 0.073,
+   "historico": [
+    1582,
+    1165,
+    310,
+    41,
+    1,
+    0,
+    0
+   ],
+   "soma": 278,
+   "amplitude": 23,
+   "pares": 4,
+   "decadas": 3
+  },
+  {
+   "dezenas": [
+    30,
+    39,
+    40,
+    41,
+    49,
+    56
+   ],
+   "nota": -686171,
+   "premio_relativo_limitado": 1.87,
+   "menos_populares_que_ele": 37466,
+   "percentil": 0.075,
+   "historico": [
+    1582,
+    1191,
+    295,
+    29,
+    2,
+    0,
+    0
+   ],
+   "soma": 255,
+   "amplitude": 26,
+   "pares": 3,
+   "decadas": 4
+  },
+  {
+   "dezenas": [
+    20,
+    41,
+    50,
+    55,
+    57,
+    59
+   ],
+   "nota": -686109,
+   "premio_relativo_limitado": 1.87,
+   "menos_populares_que_ele": 37521,
+   "percentil": 0.075,
+   "historico": [
+    1658,
+    1135,
+    279,
+    26,
+    1,
+    0,
+    0
+   ],
+   "soma": 282,
+   "amplitude": 39,
+   "pares": 2,
+   "decadas": 3
+  }
+ ],
+ "matriz_intersecao": [
+  [
+   6,
+   1,
+   1,
+   1,
+   1,
+   1
+  ],
+  [
+   1,
+   6,
+   1,
+   1,
+   1,
+   1
+  ],
+  [
+   1,
+   1,
+   6,
+   1,
+   1,
+   1
+  ],
+  [
+   1,
+   1,
+   1,
+   6,
+   1,
+   1
+  ],
+  [
+   1,
+   1,
+   1,
+   1,
+   6,
+   1
+  ],
+  [
+   1,
+   1,
+   1,
+   1,
+   1,
+   6
+  ]
+ ],
+ "cobertura": {
+  "quadruplas_distintas": 90,
+  "quintuplas_distintas": 36,
+  "sorteios_por_melhor_acerto": [
+   1947792,
+   25286454,
+   19799312,
+   2899562,
+   128790,
+   1944,
+   6
+  ],
+  "um_em": {
+   "3": 17,
+   "4": 383,
+   "5": 25674,
+   "6": 8343977
+  },
+  "aleatorio_media_quadra": 0.0026084956293821538,
+  "aleatorio_min": 0.002561608313861536,
+  "aleatorio_max": 0.002611464637365157
+ },
+ "otimalidade": {
+  "pior_nota": -686109,
+  "cota_pior_nota": -688934,
+  "soma": -4126821,
+  "cota_soma": -4133609
+ },
+ "diversidade": {
+  "dezenas_cobertas": 24,
+  "max_em_comum": 1,
+  "media_em_comum": 1.0,
+  "media_em_comum_acaso": 0.6,
+  "repetidas": {
+   "30": 2,
+   "31": 2,
+   "40": 3,
+   "41": 3,
+   "46": 2,
+   "50": 3,
+   "51": 2,
+   "52": 2,
+   "55": 2
+  }
+ },
+ "teste_do_metodo": {
+  "jogos": [
+   [
+    40,
+    47,
+    48,
+    50,
+    56,
+    58
+   ],
+   [
+    26,
+    39,
+    41,
+    46,
+    50,
+    59
+   ],
+   [
+    30,
+    38,
+    39,
+    40,
+    51,
+    60
+   ],
+   [
+    20,
+    31,
+    40,
+    41,
+    53,
+    54
+   ],
+   [
+    31,
+    34,
+    49,
+    50,
+    51,
+    52
+   ],
+   [
+    30,
+    32,
+    41,
+    52,
+    55,
+    58
+   ]
+  ],
+  "concursos": 193,
+  "primeiro": 2907,
+  "quadra": {
+   "obtidas": 0,
+   "taxa": 0.0,
+   "ic95_taxa": [
+    0.0,
+    0.0031804923257171503
+   ],
+   "aleatorios_media": 0.4924,
+   "aleatorios_p95": 2.0,
+   "p": 1.0,
+   "p_holm": 1.0
+  },
+  "quina": {
+   "obtidas": 0,
+   "taxa": 0.0,
+   "ic95_taxa": [
+    0.0,
+    0.0031804923257171503
+   ],
+   "aleatorios_media": 0.0082,
+   "aleatorios_p95": 0.0,
+   "p": 1.0,
+   "p_holm": 1.0
+  },
+  "sena": {
+   "obtidas": 0,
+   "taxa": 0.0,
+   "ic95_taxa": [
+    0.0,
+    0.0031804923257171503
+   ],
+   "aleatorios_media": 0.0,
+   "aleatorios_p95": 0.0,
+   "p": 1.0,
+   "p_holm": 1.0
+  },
+  "premio_quadra_real": {
+   "quinto_menos_popular": 1321.205,
+   "quinto_mais_popular": 656.175
+  }
+ },
+ "estabilidade": {
+  "variacoes": 50,
+  "amostra": 200000,
+  "percentil_mediano": [
+   0.07,
+   0.08,
+   0.11,
+   0.1,
+   0.07,
+   0.09
+  ],
+  "percentil_pior": [
+   0.32,
+   0.45,
+   0.34,
+   0.38,
+   0.26,
+   0.32
+  ],
+  "pior_variacao": [
+   "reamostra 25",
+   "reamostra 39",
+   "modelo M3",
+   "reamostra 10",
+   "reamostra 19",
+   "modelo M3"
+  ],
+  "fracao_nos_10pct": [
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "estavel": true
+ },
+ "auditoria": {
+  "universo completo (50.063.860) com notas iguais em 2 implementações": true,
+  "6 jogos válidos, distintos e em ordem": true,
+  "chance de quadra: construção = enumeração": true,
+  "chance de quadra atinge o teto teórico": true,
+  "prêmio limitado atinge o teto teórico": true,
+  "soma respeita a cota": true,
+  "histórico em Python puro": true,
+  "reproduz com as mesmas sementes": true,
+  "estável a mudanças nos pesos": true
+ },
+ "aprovada": true
+}

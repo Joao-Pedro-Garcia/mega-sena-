@@ -37,6 +37,7 @@ def main(a):
     if len(s) != 6 or len(set(s)) != 6 or not (1 <= s[0] and s[-1] <= 60): print("resultado inválido:", s); return 4
     ler = lambda f, k="jogos": json.load(open(os.path.join("resultados", f), encoding="utf-8"))[k]
     listas = {"50 jogos": ler("cinquenta_jogos.json"), "6 jogos menos apostados": [j["dezenas"] for j in ler("selecao_final.json")]}
+    if os.path.exists("resultados/top6.json"): listas = {"TOP 6 (otimizado em conjunto)": [j["dezenas"] for j in ler("top6.json")], **listas}
     fora = {3, 7, 12, 15, 21, 22, 26, 31, 48, 55}  # a lista de 50 números era todos menos estes
     print(f"\nConcurso {n}: {' '.join(f'{x:02d}' for x in s)}")
     for nome, js in listas.items():
